@@ -1,0 +1,50 @@
+# Rocket Odyssey - accretion dust around a black hole, vectorised over D particles.
+#
+# dust_pos : ℝ[D, 2], dust_vel : ℝ[D, 2]. The pull is the same softened inverse-square law as
+# world_step.phyk (G M d / (d^2 + eps^2)^(3/2)) plus a tangential swirl and a mild viscous drag
+# that makes the orbits decay, so the dust spirals inward. Particles that cross the event horizon
+# (kill radius) are respawned on the outer rim, using backend-supplied uniform randoms rnd : ℝ[D, 2].
+# Output is component-major, ℝ[4, D] = [x, y, vx, vy].
+
+dust_dt : ℝ = 0.016666667
+dust_eps : ℝ = 4.0
+swirl_gain : ℝ = 0.6
+viscosity : ℝ = 0.05
+rim_jitter : ℝ = 0.18
+two_pi : ℝ = 6.283185307
+
+def dust_gate(x : ℝ[n]): ℝ[n]:
+    return (x + abs(x)) / (2.0 * abs(x) + 0.000001)
+
+def dust_step(dust_pos : ℝ[D, 2], dust_vel : ℝ[D, 2], bh_pos : ℝ[2], bh_gm : ℝ, kill_rad : ℝ, rim_rad : ℝ, rnd : ℝ[D, 2]): ℝ[4, D]:
+    dx = bh_pos[0] - dust_pos[:, 0]
+    dy = bh_pos[1] - dust_pos[:, 1]
+    d2 = dx * dx + dy * dy
+    d = (d2 + 0.000001) ** 0.5
+    pull = bh_gm / ((d2 + dust_eps * dust_eps) ** 1.5)
+    swirl = swirl_gain * bh_gm / ((d2 + dust_eps * dust_eps) ** 1.5) * d
+    ax = pull * dx + swirl * (0.0 - dy) / d - viscosity * dust_vel[:, 0]
+    ay = pull * dy + swirl * dx / d - viscosity * dust_vel[:, 1]
+    vx = dust_vel[:, 0] + dust_dt * ax
+    vy = dust_vel[:, 1] + dust_dt * ay
+    x = dust_pos[:, 0] + dust_dt * vx
+    y = dust_pos[:, 1] + dust_dt * vy
+    rx = x - bh_pos[0]
+    ry = y - bh_pos[1]
+    dead = dust_gate(kill_rad * kill_rad - (rx * rx + ry * ry))
+    alive = 1.0 - dead
+    phi = two_pi * rnd[:, 0]
+    rr = rim_rad * (1.0 + rim_jitter * (rnd[:, 1] - 0.5))
+    ox = rr * cos(phi)
+    oy = rr * sin(phi)
+    circ = (bh_gm / ((rr * rr + dust_eps * dust_eps) ** 0.5)) ** 0.5 * 0.8
+    nvx = 0.0 - circ * sin(phi)
+    nvy = circ * cos(phi)
+    return [alive * x + dead * (bh_pos[0] + ox), alive * y + dead * (bh_pos[1] + oy), alive * vx + dead * nvx, alive * vy + dead * nvy]
+
+# Initial ring of dust on circular-ish orbits (rnd supplies the angle and radial jitter).
+def dust_init(bh_pos : ℝ[2], bh_gm : ℝ, kill_rad : ℝ, rim_rad : ℝ, rnd : ℝ[D, 2]): ℝ[4, D]:
+    phi = two_pi * rnd[:, 0]
+    rr = kill_rad * 2.0 + (rim_rad - kill_rad * 2.0) * rnd[:, 1]
+    circ = (bh_gm / ((rr * rr + dust_eps * dust_eps) ** 0.5)) ** 0.5 * 0.8
+    return [bh_pos[0] + rr * cos(phi), bh_pos[1] + rr * sin(phi), 0.0 - circ * sin(phi), circ * cos(phi)]

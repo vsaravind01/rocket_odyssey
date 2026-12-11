@@ -1,0 +1,10 @@
+torch>=2.2
+numpy>=1.26
+ply==3.11
+sympy>=1.12
+pytest>=8
+fastapi>=0.110
+uvicorn[standard]>=0.29
+websockets>=12
+pydualsense==0.7.5
+hidapi-usb

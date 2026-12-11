@@ -1,0 +1,239 @@
+# Rocket Odyssey - core 60 Hz world step, written entirely in Physika.
+#
+# World units: u (length), s (time). +x right, +y up. Rocket angle is CCW from +y,
+# so the nose points along (-sin(angle), cos(angle)).
+# Body masses are given as G*M (u^3/s^2). Integration is Symplectic Euler for the
+# rocket and the meteoroids, exact circular advancement for the station orbits.
+
+dt : ℝ = 0.016666667
+G : ℝ = 1.0
+eps : ℝ = 4.0
+thrust_max : ℝ = 18.0
+burn_full : ℝ = 3.0
+torque_gain : ℝ = 10.0
+gimbal_gain : ℝ = 0.9
+ang_damp : ℝ = 3.0
+leg_spring : ℝ = 10.0
+leg_damp : ℝ = 6.0
+ground_grip : ℝ = 30.0
+drag_k : ℝ = 0.0008
+hull_half : ℝ = 8.0
+ring_taper : ℝ = 0.2
+
+# ----------------------------------------------------------------------------
+# Branch-free helpers: abs() based clamps keep everything vectorised.
+# ----------------------------------------------------------------------------
+def relu(x : ℝ[n]): ℝ[n]:
+    return (x + abs(x)) * 0.5
+def clamp01(x : ℝ): ℝ:
+    return 0.5 * (abs(x) - abs(x - 1.0) + 1.0)
+def clamp01v(x : ℝ[n]): ℝ[n]:
+    return 0.5 * (abs(x) - abs(x - 1.0) + 1.0)
+def step_gate(x : ℝ[n]): ℝ[n]:
+    return (x + abs(x)) / (2.0 * abs(x) + 0.000001)
+def wrap_angle(a : ℝ): ℝ:
+    return atan2(sin(a), cos(a))
+# ----------------------------------------------------------------------------
+# Softened inverse-square gravity, a = G M (p - r) / (d^2 + eps^2)^(3/2),
+# only inside each body's gravity ring (smooth taper over the outer 20%).
+# G = 1 (masses are G*M) and eps^2 = 16 are written as literals so that other modules can
+# import this function without needing this file's module-level constants.
+# ----------------------------------------------------------------------------
+def gravity_accel(pos : ℝ[2], b_pos : ℝ[N, 2], b_gm : ℝ[N], b_ring : ℝ[N]): ℝ[2]:
+    dx = b_pos[:, 0] - pos[0]
+    dy = b_pos[:, 1] - pos[1]
+    d2 = dx * dx + dy * dy
+    d = (d2 + 0.000001) ** 0.5
+    window = clamp01v((b_ring - d) / (0.2 * b_ring))
+    f = b_gm * window / ((d2 + 16.0) ** 1.5)
+    return [sum(f * dx), sum(f * dy)]
+# Same law, one acceleration per meteoroid, accumulated over the bodies.
+def gravity_accel_cloud(m_pos : ℝ[K, 2], b_pos : ℝ[N, 2], b_gm : ℝ[N], b_ring : ℝ[N]): ℝ[2, K]:
+    ax = zeros(len(m_pos))
+    ay = zeros(len(m_pos))
+    for j : ℕ(len(b_gm)):
+        dx = b_pos[j, 0] - m_pos[:, 0]
+        dy = b_pos[j, 1] - m_pos[:, 1]
+        d2 = dx * dx + dy * dy
+        d = (d2 + 0.000001) ** 0.5
+        window = clamp01v((b_ring[j] - d) / (ring_taper * b_ring[j]))
+        f = G * b_gm[j] * window / ((d2 + eps * eps) ** 1.5)
+        ax = ax + f * dx
+        ay = ay + f * dy
+    return [ax, ay]
+# ----------------------------------------------------------------------------
+# Atmosphere: rho = sum_j rho0_j exp(-altitude_j / H_j); quadratic drag -k rho |v| v.
+# Returns [ax, ay, rho].
+# ----------------------------------------------------------------------------
+def drag_accel(pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_rad : ℝ[P], p_atm_rho : ℝ[P], p_atm_h : ℝ[P]): ℝ[3]:
+    dx = p_pos[:, 0] - pos[0]
+    dy = p_pos[:, 1] - pos[1]
+    d = (dx * dx + dy * dy + 0.000001) ** 0.5
+    alt = relu(d - p_rad)
+    rho = sum(p_atm_rho * exp(0.0 - alt / p_atm_h))
+    speed = (vel[0] * vel[0] + vel[1] * vel[1] + 0.000001) ** 0.5
+    return [0.0 - drag_k * rho * speed * vel[0], 0.0 - drag_k * rho * speed * vel[1], rho]
+# Fuel-gated throttle.
+def thrust_of(thrust_in : ℝ, fuel : ℝ): ℝ:
+    t = clamp01(thrust_in)
+    if fuel > 0.0:
+        return t
+    return 0.0
+# Ring penetration: 0 on the ring edge ... 1 at the body surface (or event horizon).
+def ring_pull(pos : ℝ[2], b_pos : ℝ[N, 2], b_ring : ℝ[N], b_core : ℝ[N]): ℝ[N]:
+    dx = b_pos[:, 0] - pos[0]
+    dy = b_pos[:, 1] - pos[1]
+    d = (dx * dx + dy * dy + 0.000001) ** 0.5
+    return clamp01v((b_ring - d) / (b_ring - b_core))
+# ----------------------------------------------------------------------------
+# Space stations: exact circular orbit about their parent, omega^2 r = G M r/(r^2+eps^2)^1.5.
+# Returns component-major [x, y, vx, vy, theta], each of length S.
+# ----------------------------------------------------------------------------
+def station_step(s_theta : ℝ[S], s_center : ℝ[S, 2], s_parent_mass : ℝ[S], s_orbit_r : ℝ[S]): ℝ[5, S]:
+    omega = (G * s_parent_mass / ((s_orbit_r * s_orbit_r + eps * eps) ** 1.5)) ** 0.5
+    theta = s_theta + dt * omega
+    x = s_center[:, 0] + s_orbit_r * cos(theta)
+    y = s_center[:, 1] + s_orbit_r * sin(theta)
+    vx = 0.0 - omega * s_orbit_r * sin(theta)
+    vy = omega * s_orbit_r * cos(theta)
+    return [x, y, vx, vy, theta]
+# ----------------------------------------------------------------------------
+# Meteoroids: Symplectic Euler under planet + black-hole gravity.
+# Returns component-major [x, y, vx, vy, inside_body], each of length K.
+# inside_body > 0 flags a rock that hit a planet or fell past an event horizon.
+# ----------------------------------------------------------------------------
+def meteoroid_step(m_pos : ℝ[K, 2], m_vel : ℝ[K, 2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B]): ℝ[5, K]:
+    ap = gravity_accel_cloud(m_pos, p_pos, p_mass, p_grav_rad)
+    ab = gravity_accel_cloud(m_pos, b_pos, b_mass, b_grav_rad)
+    vx = m_vel[:, 0] + dt * (ap[0] + ab[0])
+    vy = m_vel[:, 1] + dt * (ap[1] + ab[1])
+    x = m_pos[:, 0] + dt * vx
+    y = m_pos[:, 1] + dt * vy
+    inside = zeros(len(m_pos))
+    for j : ℕ(len(p_rad)):
+        dpx = x - p_pos[j, 0]
+        dpy = y - p_pos[j, 1]
+        inside = inside + step_gate(p_rad[j] * p_rad[j] - (dpx * dpx + dpy * dpy))
+    for j : ℕ(len(b_kill_rad)):
+        dbx = x - b_pos[j, 0]
+        dby = y - b_pos[j, 1]
+        inside = inside + step_gate(b_kill_rad[j] * b_kill_rad[j] - (dbx * dbx + dby * dby))
+    return [x, y, vx, vy, inside]
+# ----------------------------------------------------------------------------
+# Rocket: fuel-gated thrust, gravity, drag, tether, Symplectic Euler, surface contact.
+# Output layout (length 32):
+#  0 x   1 y   2 vx   3 vy   4 angle   5 ang_vel   6 fuel
+#  7 gx  8 gy (net gravity accel)   9 dragx  10 dragy   11 rho   12 thrust applied   13 burn rate
+# 14 nearest planet index  15 altitude above it  16 contact flag  17 radial speed (pre-contact)
+# 18 tangential speed (pre-contact, +right)  19 tilt vs local up  20 local up angle
+# 21 nearest black hole index  22 min(d/kill_radius)
+# 23 nearest meteoroid idx  24 its distance  25 its relative speed
+# 26 nearest station idx    27 its distance  28 its relative speed
+# 29 thrust accel  30 speed  31 reserved
+# ----------------------------------------------------------------------------
+def rocket_step(pos : ℝ[2], vel : ℝ[2], angle : ℝ, ang_vel : ℝ, fuel : ℝ, thrust_in : ℝ, steer_in : ℝ, p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], p_atm_rho : ℝ[P], p_atm_h : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], tether_pos : ℝ[2], tether_vel : ℝ[2], tether_k : ℝ, mt : ℝ[5, K], st : ℝ[5, S]): ℝ[32]:
+    thrust = thrust_of(thrust_in, fuel)
+    nose_x = 0.0 - sin(angle)
+    nose_y = cos(angle)
+    gp = gravity_accel(pos, p_pos, p_mass, p_grav_rad)
+    gb = gravity_accel(pos, b_pos, b_mass, b_grav_rad)
+    gx = gp[0] + gb[0]
+    gy = gp[1] + gb[1]
+    dg = drag_accel(pos, vel, p_pos, p_rad, p_atm_rho, p_atm_h)
+    tx = tether_k * (tether_pos[0] - pos[0]) - 2.0 * (tether_k ** 0.5) * (vel[0] - tether_vel[0])
+    ty = tether_k * (tether_pos[1] - pos[1]) - 2.0 * (tether_k ** 0.5) * (vel[1] - tether_vel[1])
+    ax = thrust_max * thrust * nose_x + gx + dg[0] + tx
+    ay = thrust_max * thrust * nose_y + gy + dg[1] + ty
+    vx = vel[0] + dt * ax
+    vy = vel[1] + dt * ay
+    x = pos[0] + dt * vx
+    y = pos[1] + dt * vy
+    burn = burn_full * thrust
+    new_fuel = fuel - dt * burn
+    if new_fuel < 0.0:
+        new_fuel = 0.0
+    best = 1000000.0
+    best_i = 0.0
+    for j : ℕ(len(p_rad)):
+        cx = x - p_pos[j, 0]
+        cy = y - p_pos[j, 1]
+        alt_j = (cx * cx + cy * cy) ** 0.5 - p_rad[j]
+        if alt_j < best:
+            best = alt_j
+            best_i = j
+    ux = x - p_pos[best_i, 0]
+    uy = y - p_pos[best_i, 1]
+    ud = (ux * ux + uy * uy + 0.000001) ** 0.5
+    nx = ux / ud
+    ny = uy / ud
+    vn = vx * nx + vy * ny
+    vt = vx * ny - vy * nx
+    up_angle = atan2(0.0 - nx, ny)
+    contact = 0.0
+    clearance : ℝ = best - hull_half
+    if clearance < 0.0:
+        contact = 1.0
+        x = p_pos[best_i, 0] + nx * (p_rad[best_i] + hull_half)
+        y = p_pos[best_i, 1] + ny * (p_rad[best_i] + hull_half)
+        keep = 2.718281828 ** (0.0 - ground_grip * dt)
+        vn_after = vn
+        if vn < 0.0:
+            vn_after = 0.0
+        vx = (vn_after * nx + vt * ny * keep)
+        vy = (vn_after * ny - vt * nx * keep)
+    tilt = wrap_angle(angle - up_angle)
+    ang_acc = 0.0 - torque_gain * (1.0 + gimbal_gain * thrust) * steer_in - ang_damp * ang_vel
+    if contact > 0.5:
+        ang_acc = ang_acc - leg_spring * tilt - leg_damp * ang_vel
+    new_ang_vel = ang_vel + dt * ang_acc
+    new_angle = angle + dt * new_ang_vel
+    bd = 1000000.0
+    bi = 0.0
+    for j : ℕ(len(b_kill_rad)):
+        bx = x - b_pos[j, 0]
+        by = y - b_pos[j, 1]
+        ratio = ((bx * bx + by * by) ** 0.5) / b_kill_rad[j]
+        if ratio < bd:
+            bd = ratio
+            bi = j
+    md = 1000000.0
+    mi = 0.0
+    mrel = 0.0
+    mxs = mt[0]
+    mys = mt[1]
+    mvxs = mt[2]
+    mvys = mt[3]
+    dms = ((mxs - x) ** 2.0 + (mys - y) ** 2.0) ** 0.5
+    for j : ℕ(len(dms)):
+        if dms[j] < md:
+            md = dms[j]
+            mi = j
+            mrel = ((mvxs[j] - vx) ** 2.0 + (mvys[j] - vy) ** 2.0) ** 0.5
+    sd = 1000000.0
+    si = 0.0
+    srel = 0.0
+    sxs = st[0]
+    sys_ = st[1]
+    svxs = st[2]
+    svys = st[3]
+    dss = ((sxs - x) ** 2.0 + (sys_ - y) ** 2.0) ** 0.5
+    for j : ℕ(len(dss)):
+        if dss[j] < sd:
+            sd = dss[j]
+            si = j
+            srel = ((svxs[j] - vx) ** 2.0 + (svys[j] - vy) ** 2.0) ** 0.5
+    speed = (vx * vx + vy * vy) ** 0.5
+    return [x, y, vx, vy, new_angle, new_ang_vel, new_fuel, gx, gy, dg[0], dg[1], dg[2], thrust, burn, best_i, best, contact, vn, vt, tilt, up_angle, bi, bd, mi, md, mrel, si, sd, srel, thrust_max * thrust, speed, 0.0]
+# ----------------------------------------------------------------------------
+# One world tick. Packed output (all Physika tensors, flat):
+#   [ rocket (32) | planet ring pull (P) | black-hole ring pull (B) |
+#     stations [x,y,vx,vy,theta] x S (component-major) | meteoroids [x,y,vx,vy,inside] x K ]
+# ----------------------------------------------------------------------------
+def world_step(pos : ℝ[2], vel : ℝ[2], angle : ℝ, ang_vel : ℝ, fuel : ℝ, thrust_in : ℝ, steer_in : ℝ, p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], p_atm_rho : ℝ[P], p_atm_h : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], m_pos : ℝ[K, 2], m_vel : ℝ[K, 2], s_theta : ℝ[S], s_center : ℝ[S, 2], s_parent_mass : ℝ[S], s_orbit_r : ℝ[S], tether_pos : ℝ[2], tether_vel : ℝ[2], tether_k : ℝ): ℝ[N]:
+    st = station_step(s_theta, s_center, s_parent_mass, s_orbit_r)
+    mt = meteoroid_step(m_pos, m_vel, p_pos, p_mass, p_rad, p_grav_rad, b_pos, b_mass, b_grav_rad, b_kill_rad)
+    rk = rocket_step(pos, vel, angle, ang_vel, fuel, thrust_in, steer_in, p_pos, p_mass, p_rad, p_grav_rad, p_atm_rho, p_atm_h, b_pos, b_mass, b_grav_rad, b_kill_rad, tether_pos, tether_vel, tether_k, mt, st)
+    new_pos = [rk[0], rk[1]]
+    pull_p = ring_pull(new_pos, p_pos, p_grav_rad, p_rad)
+    pull_b = ring_pull(new_pos, b_pos, b_grav_rad, b_kill_rad)
+    return concat(rk, pull_p, pull_b, reshape(st, 5 * len(s_theta)), reshape(mt, 5 * len(m_pos)))

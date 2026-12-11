@@ -1,0 +1,90 @@
+# Rocket Odyssey - differentiable Nav-Oracle (escape / slingshot solver), written in Physika.
+#
+# A fixed-horizon rollout (T = 36 planning steps of 0.5 s) of the rocket under the same softened
+# inverse-square gravity as world_step.phyk, driven by a learnable control sequence u : ℝ[36, 2]
+# (a saturating thrust-vector command per step). Physika's grad() differentiates the whole rollout
+# with respect to u; oracle_step() takes one normalised-gradient descent step on
+#     loss = goal distance + clearance (planet surfaces, event horizons) + fuel use.
+# The backend calls oracle_step() in a background thread a few iterations at a time and renders
+# oracle_path(u) as the recommended trajectory.
+
+plan_dt : ℝ = 0.5
+plan_thrust : ℝ = 18.0
+plan_burn : ℝ = 3.0
+goal_scale : ℝ = 500.0
+
+from world_step import gravity_accel, relu
+
+def plan_accel(u : ℝ[2]): ℝ[2]:
+    s = (1.0 + u[0] * u[0] + u[1] * u[1]) ** 0.5
+    return [plan_thrust * u[0] / s, plan_thrust * u[1] / s]
+
+def rollout(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B]): ℝ[37, 2]:
+    x = pos[0]
+    y = pos[1]
+    vx = vel[0]
+    vy = vel[1]
+    path : ℝ[37, 2] = zeros(37, 2)
+    path[0, 0] = x
+    path[0, 1] = y
+    for k : ℕ(1, 37):
+        a = plan_accel([u[k - 1, 0], u[k - 1, 1]])
+        gp = gravity_accel([x, y], p_pos, p_mass, p_grav_rad)
+        gb = gravity_accel([x, y], b_pos, b_mass, b_grav_rad)
+        vx = vx + plan_dt * (a[0] + gp[0] + gb[0])
+        vy = vy + plan_dt * (a[1] + gp[1] + gb[1])
+        x = x + plan_dt * vx
+        y = y + plan_dt * vy
+        path[k, 0] = x
+        path[k, 1] = y
+    return path
+
+def plan_loss(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], goal : ℝ[2], w_fuel : ℝ): ℝ:
+    path = rollout(u, pos, vel, p_pos, p_mass, p_grav_rad, b_pos, b_mass, b_grav_rad)
+    ex = path[36, 0] - goal[0]
+    ey = path[36, 1] - goal[1]
+    goal_term = (ex * ex + ey * ey) / (goal_scale * goal_scale)
+    safe_p = p_rad * 1.35 + 30.0
+    safe_b = b_kill_rad * 6.0
+    clear = 0.0
+    for k : ℕ(1, 37):
+        dpx = p_pos[:, 0] - path[k, 0]
+        dpy = p_pos[:, 1] - path[k, 1]
+        dp = (dpx * dpx + dpy * dpy + 0.000001) ** 0.5
+        pen_p = relu(safe_p - dp) / safe_p
+        dbx = b_pos[:, 0] - path[k, 0]
+        dby = b_pos[:, 1] - path[k, 1]
+        db = (dbx * dbx + dby * dby + 0.000001) ** 0.5
+        pen_b = relu(safe_b - db) / safe_b
+        clear = clear + sum(pen_p * pen_p) + 60.0 * sum(pen_b * pen_b)
+    effort = 0.0
+    for k : ℕ(36):
+        effort = effort + (u[k, 0] * u[k, 0] + u[k, 1] * u[k, 1]) / (1.0 + u[k, 0] * u[k, 0] + u[k, 1] * u[k, 1])
+    return goal_term + 0.5 * clear / 36.0 + w_fuel * effort / 36.0
+
+def oracle_loss(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], goal : ℝ[2], w_fuel : ℝ): ℝ:
+    return plan_loss(u, pos, vel, p_pos, p_mass, p_rad, p_grav_rad, b_pos, b_mass, b_grav_rad, b_kill_rad, goal, w_fuel)
+
+def oracle_grad(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], goal : ℝ[2], w_fuel : ℝ): ℝ[36, 2]:
+    return grad(plan_loss(u, pos, vel, p_pos, p_mass, p_rad, p_grav_rad, b_pos, b_mass, b_grav_rad, b_kill_rad, goal, w_fuel), u)
+
+def oracle_step(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], goal : ℝ[2], w_fuel : ℝ, lr : ℝ): ℝ[36, 2]:
+    g = oracle_grad(u, pos, vel, p_pos, p_mass, p_rad, p_grav_rad, b_pos, b_mass, b_grav_rad, b_kill_rad, goal, w_fuel)
+    rms = (sum(g * g) / 72.0 + 0.000000000001) ** 0.5
+    return u - lr * g / rms
+
+def oracle_path(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B]): ℝ[37, 2]:
+    return rollout(u, pos, vel, p_pos, p_mass, p_grav_rad, b_pos, b_mass, b_grav_rad)
+
+def oracle_init(pos : ℝ[2], goal : ℝ[2]): ℝ[36, 2]:
+    dx = goal[0] - pos[0]
+    dy = goal[1] - pos[1]
+    d = (dx * dx + dy * dy + 0.000001) ** 0.5
+    return for k : ℕ(36) → [0.6 * dx / d, 0.6 * dy / d]
+
+# Fuel the plan would burn: sum of throttle * burn_rate * dt over the horizon.
+def oracle_fuel(u : ℝ[36, 2]): ℝ:
+    cost = 0.0
+    for k : ℕ(36):
+        cost = cost + plan_burn * plan_dt * ((u[k, 0] * u[k, 0] + u[k, 1] * u[k, 1]) / (1.0 + u[k, 0] * u[k, 0] + u[k, 1] * u[k, 1])) ** 0.5
+    return cost

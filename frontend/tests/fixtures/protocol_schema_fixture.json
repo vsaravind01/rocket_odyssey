@@ -1,0 +1,2847 @@
+[
+ {
+  "_fixture": "SCHEMA FIXTURE: hand-written protocol sample for unit/smoke tests. Values are arbitrary snapshots, NOT simulation output.",
+  "type": "init",
+  "tick_hz": 60,
+  "world": {
+   "earth_id": "earth",
+   "destination_id": "halcyon",
+   "planets": [
+    {
+     "id": "earth",
+     "name": "Earth",
+     "kind": "earth",
+     "pos": [
+      0,
+      -300
+     ],
+     "radius": 300,
+     "grav_radius": 700,
+     "mass": 540000,
+     "atmosphere": {
+      "thickness": 110,
+      "scale_height": 28
+     },
+     "palette": {
+      "base": "#2a6fb0",
+      "accent": "#5bbf72",
+      "rim": "#7fd0ff"
+     },
+     "spin": 0.02
+    },
+    {
+     "id": "ember",
+     "name": "Ember",
+     "kind": "gas",
+     "pos": [
+      1800,
+      500
+     ],
+     "radius": 140,
+     "grav_radius": 520,
+     "mass": 120000,
+     "atmosphere": {
+      "thickness": 0,
+      "scale_height": 0
+     },
+     "palette": {
+      "base": "#b5532a",
+      "accent": "#f0b070",
+      "rim": "#ff9a50"
+     },
+     "spin": 0.03
+    },
+    {
+     "id": "verdant",
+     "name": "Verdant",
+     "kind": "ice",
+     "pos": [
+      4300,
+      700
+     ],
+     "radius": 100,
+     "grav_radius": 400,
+     "mass": 60000,
+     "atmosphere": {
+      "thickness": 0,
+      "scale_height": 0
+     },
+     "palette": {
+      "base": "#6fa8c8",
+      "accent": "#d8f0ff",
+      "rim": "#a0e0ff"
+     },
+     "spin": 0.015
+    },
+    {
+     "id": "halcyon",
+     "name": "Halcyon",
+     "kind": "destination",
+     "pos": [
+      6800,
+      300
+     ],
+     "radius": 180,
+     "grav_radius": 600,
+     "mass": 150000,
+     "atmosphere": {
+      "thickness": 60,
+      "scale_height": 20
+     },
+     "palette": {
+      "base": "#2d5d8a",
+      "accent": "#6fa860",
+      "rim": "#9fe0c0"
+     },
+     "spin": 0.01
+    }
+   ],
+   "black_holes": [
+    {
+     "id": "maw",
+     "name": "Maw",
+     "pos": [
+      3600,
+      -300
+     ],
+     "kill_radius": 45,
+     "grav_radius": 700,
+     "mass": 300000,
+     "disk_inner": 60,
+     "disk_outer": 320
+    }
+   ],
+   "stations": [
+    {
+     "id": "alpha",
+     "name": "Alpha Station",
+     "parent_id": "ember",
+     "orbit_radius": 300,
+     "dock_radius": 42,
+     "safe_rel_speed": 15,
+     "refuel_frac": 0.375
+    }
+   ],
+   "launch": {
+    "pad_pos": [
+     0,
+     0
+    ],
+    "tower_offset": [
+     -26,
+     0
+    ],
+    "tower_height": 70
+   },
+   "destination": {
+    "planet_id": "halcyon",
+    "pad_angle": 2.356,
+    "pad_half_width": 26,
+    "safe_vx": 6,
+    "safe_vy": 8,
+    "max_tilt_deg": 12,
+    "approach_radius": 700
+   },
+   "rocket": {
+    "length": 12,
+    "radius": 4,
+    "fuel_max": 100,
+    "hull_max": 100,
+    "thrust_max": 14
+   },
+   "meteoroid_count": 3,
+   "meteoroid_radius": [
+    3,
+    7
+   ],
+   "dust": {
+    "per_hole": 40
+   }
+  },
+  "physika": {
+   "modules": [
+    {
+     "file": "physics/world_step.phyk",
+     "functions": [
+      {
+       "name": "world_step",
+       "signature": "world_step(state, dt) -> state",
+       "shapes": [
+        "pos : R[2]",
+        "vel : R[2]"
+       ]
+      }
+     ]
+    },
+    {
+     "file": "physics/blackhole_dust.phyk",
+     "functions": []
+    },
+    {
+     "file": "physics/nav_oracle.phyk",
+     "functions": [
+      {
+       "name": "oracle_loss",
+       "signature": "oracle_loss(u)",
+       "shapes": [
+        "u : R[36, 2]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "frame",
+  "tick": 1,
+  "t": 0.016666666666666666,
+  "phase": "launch",
+  "outcome": null,
+  "rocket": {
+   "pos": [
+    0,
+    6
+   ],
+   "vel": [
+    0,
+    0
+   ],
+   "angle": 0,
+   "ang_vel": 0,
+   "speed": 0,
+   "fuel": 100,
+   "fuel_frac": 1,
+   "hull": 100,
+   "hull_frac": 1,
+   "thrust": 0.5,
+   "steer": 0,
+   "on_ground": true,
+   "ground_planet": 0,
+   "altitude": 0,
+   "nearest": {
+    "kind": "planet",
+    "index": 0,
+    "dist": 306
+   }
+  },
+  "forces": {
+   "gravity": [
+    0,
+    -6
+   ],
+   "gravity_mag": 6,
+   "drag": [
+    0,
+    0
+   ],
+   "drag_mag": 0,
+   "thrust_accel": 7,
+   "burn_rate": 0.8,
+   "rho": 1
+  },
+  "pull": {
+   "planets": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "black_holes": [
+    0
+   ]
+  },
+  "stations": [
+   {
+    "pos": [
+     2086.6009467376816,
+     588.6560619984018
+    ],
+    "vel": [
+     -5,
+     15
+    ],
+    "theta": 0.3,
+    "dist": 400,
+    "rel_speed": 20,
+    "in_dock_zone": false,
+    "used": false
+   }
+  ],
+  "tether": null,
+  "meteoroids": [
+   [
+    900,
+    100,
+    -3,
+    1,
+    5,
+    0.4
+   ],
+   [
+    1000,
+    160,
+    2,
+    -1,
+    4,
+    1.7
+   ],
+   [
+    820,
+    40,
+    1,
+    2,
+    6,
+    3.1
+   ]
+  ],
+  "dust": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "oracle": {
+   "state": "idle",
+   "mode": "escape",
+   "iter": 0,
+   "loss": 0,
+   "loss_history": [],
+   "latency_ms": 0,
+   "path": [],
+   "goal": [
+    0,
+    0
+   ],
+   "fuel_cost": 0
+  },
+  "landing": {
+   "active": false,
+   "planet": -1,
+   "altitude": 0,
+   "vx": 0,
+   "vy": 0,
+   "tilt_deg": 0,
+   "safe_vx": 6,
+   "safe_vy": 8,
+   "max_tilt_deg": 12,
+   "aligned": false,
+   "speed_ok": false,
+   "pad": {
+    "pos": [
+     6673.2,
+     173.2
+    ],
+    "normal_angle": 2.356,
+    "dist": 9999
+   }
+  },
+  "input": {
+   "device": "keyboard",
+   "connected": false,
+   "throttle": 1,
+   "steer": 0,
+   "l1": false
+  },
+  "events": [
+   {
+    "type": "liftoff"
+   }
+  ],
+  "physika": {
+   "step_ms": 0.7,
+   "net_force": [
+    0,
+    -6
+   ],
+   "tensors": [
+    {
+     "name": "pos",
+     "shape": "R[2]",
+     "value": [
+      0,
+      6
+     ]
+    },
+    {
+     "name": "vel",
+     "shape": "R[2]",
+     "value": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "u",
+     "shape": "R[36,2]",
+     "value": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "oracle_shape": "u : R[36, 2]",
+   "oracle_loss_history": []
+  }
+ },
+ {
+  "type": "frame",
+  "tick": 2,
+  "t": 0.03333333333333333,
+  "phase": "launch",
+  "outcome": null,
+  "rocket": {
+   "pos": [
+    0,
+    70
+   ],
+   "vel": [
+    0,
+    18
+   ],
+   "angle": 0,
+   "ang_vel": 0,
+   "speed": 18,
+   "fuel": 90,
+   "fuel_frac": 0.9,
+   "hull": 100,
+   "hull_frac": 1,
+   "thrust": 1,
+   "steer": 0,
+   "on_ground": false,
+   "ground_planet": -1,
+   "altitude": 64,
+   "nearest": {
+    "kind": "planet",
+    "index": 0,
+    "dist": 370
+   }
+  },
+  "forces": {
+   "gravity": [
+    0,
+    -5.5
+   ],
+   "gravity_mag": 5.5,
+   "drag": [
+    0,
+    0
+   ],
+   "drag_mag": 0,
+   "thrust_accel": 14,
+   "burn_rate": 1.6,
+   "rho": 0.5
+  },
+  "pull": {
+   "planets": [
+    0.3,
+    0,
+    0,
+    0
+   ],
+   "black_holes": [
+    0
+   ]
+  },
+  "stations": [
+   {
+    "pos": [
+     2086.6009467376816,
+     588.6560619984018
+    ],
+    "vel": [
+     -5,
+     15
+    ],
+    "theta": 0.3,
+    "dist": 400,
+    "rel_speed": 20,
+    "in_dock_zone": false,
+    "used": false
+   }
+  ],
+  "tether": null,
+  "meteoroids": [
+   [
+    900,
+    100,
+    -3,
+    1,
+    5,
+    0.4
+   ],
+   [
+    1000,
+    160,
+    2,
+    -1,
+    4,
+    1.7
+   ],
+   [
+    820,
+    40,
+    1,
+    2,
+    6,
+    3.1
+   ]
+  ],
+  "dust": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "oracle": {
+   "state": "idle",
+   "mode": "escape",
+   "iter": 0,
+   "loss": 0,
+   "loss_history": [],
+   "latency_ms": 0,
+   "path": [],
+   "goal": [
+    0,
+    0
+   ],
+   "fuel_cost": 0
+  },
+  "landing": {
+   "active": false,
+   "planet": -1,
+   "altitude": 0,
+   "vx": 0,
+   "vy": 0,
+   "tilt_deg": 0,
+   "safe_vx": 6,
+   "safe_vy": 8,
+   "max_tilt_deg": 12,
+   "aligned": false,
+   "speed_ok": false,
+   "pad": {
+    "pos": [
+     6673.2,
+     173.2
+    ],
+    "normal_angle": 2.356,
+    "dist": 9999
+   }
+  },
+  "input": {
+   "device": "keyboard",
+   "connected": false,
+   "throttle": 0,
+   "steer": 0,
+   "l1": false
+  },
+  "events": [],
+  "physika": {
+   "step_ms": 0.7,
+   "net_force": [
+    0,
+    -5.5
+   ],
+   "tensors": [
+    {
+     "name": "pos",
+     "shape": "R[2]",
+     "value": [
+      0,
+      70
+     ]
+    },
+    {
+     "name": "vel",
+     "shape": "R[2]",
+     "value": [
+      0,
+      18
+     ]
+    },
+    {
+     "name": "u",
+     "shape": "R[36,2]",
+     "value": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "oracle_shape": "u : R[36, 2]",
+   "oracle_loss_history": []
+  }
+ },
+ {
+  "type": "frame",
+  "tick": 3,
+  "t": 0.05,
+  "phase": "launch",
+  "outcome": null,
+  "rocket": {
+   "pos": [
+    120,
+    520
+   ],
+   "vel": [
+    14,
+    22
+   ],
+   "angle": -0.5,
+   "ang_vel": 0,
+   "speed": 26,
+   "fuel": 70,
+   "fuel_frac": 0.7,
+   "hull": 100,
+   "hull_frac": 1,
+   "thrust": 1,
+   "steer": 0,
+   "on_ground": false,
+   "ground_planet": -1,
+   "altitude": 520,
+   "nearest": {
+    "kind": "planet",
+    "index": 0,
+    "dist": 820
+   }
+  },
+  "forces": {
+   "gravity": [
+    -0.3,
+    -2
+   ],
+   "gravity_mag": 2,
+   "drag": [
+    0,
+    0
+   ],
+   "drag_mag": 0,
+   "thrust_accel": 0,
+   "burn_rate": 0,
+   "rho": 0.02
+  },
+  "pull": {
+   "planets": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "black_holes": [
+    0
+   ]
+  },
+  "stations": [
+   {
+    "pos": [
+     2086.6009467376816,
+     588.6560619984018
+    ],
+    "vel": [
+     -5,
+     15
+    ],
+    "theta": 0.3,
+    "dist": 400,
+    "rel_speed": 20,
+    "in_dock_zone": false,
+    "used": false
+   }
+  ],
+  "tether": null,
+  "meteoroids": [
+   [
+    900,
+    100,
+    -3,
+    1,
+    5,
+    0.4
+   ],
+   [
+    1000,
+    160,
+    2,
+    -1,
+    4,
+    1.7
+   ],
+   [
+    820,
+    40,
+    1,
+    2,
+    6,
+    3.1
+   ]
+  ],
+  "dust": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "oracle": {
+   "state": "idle",
+   "mode": "escape",
+   "iter": 0,
+   "loss": 0,
+   "loss_history": [],
+   "latency_ms": 0,
+   "path": [],
+   "goal": [
+    0,
+    0
+   ],
+   "fuel_cost": 0
+  },
+  "landing": {
+   "active": false,
+   "planet": -1,
+   "altitude": 0,
+   "vx": 0,
+   "vy": 0,
+   "tilt_deg": 0,
+   "safe_vx": 6,
+   "safe_vy": 8,
+   "max_tilt_deg": 12,
+   "aligned": false,
+   "speed_ok": false,
+   "pad": {
+    "pos": [
+     6673.2,
+     173.2
+    ],
+    "normal_angle": 2.356,
+    "dist": 9999
+   }
+  },
+  "input": {
+   "device": "keyboard",
+   "connected": false,
+   "throttle": 0,
+   "steer": 0,
+   "l1": false
+  },
+  "events": [],
+  "physika": {
+   "step_ms": 0.7,
+   "net_force": [
+    -0.3,
+    -2
+   ],
+   "tensors": [
+    {
+     "name": "pos",
+     "shape": "R[2]",
+     "value": [
+      120,
+      520
+     ]
+    },
+    {
+     "name": "vel",
+     "shape": "R[2]",
+     "value": [
+      14,
+      22
+     ]
+    },
+    {
+     "name": "u",
+     "shape": "R[36,2]",
+     "value": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "oracle_shape": "u : R[36, 2]",
+   "oracle_loss_history": []
+  }
+ },
+ {
+  "type": "frame",
+  "tick": 4,
+  "t": 0.06666666666666667,
+  "phase": "space",
+  "outcome": null,
+  "rocket": {
+   "pos": [
+    1600,
+    560
+   ],
+   "vel": [
+    20,
+    3
+   ],
+   "angle": -1.4,
+   "ang_vel": 0,
+   "speed": 20,
+   "fuel": 40,
+   "fuel_frac": 0.4,
+   "hull": 100,
+   "hull_frac": 1,
+   "thrust": 0.6,
+   "steer": 0,
+   "on_ground": false,
+   "ground_planet": -1,
+   "altitude": 25,
+   "nearest": {
+    "kind": "planet",
+    "index": 1,
+    "dist": 170
+   }
+  },
+  "forces": {
+   "gravity": [
+    2,
+    -1
+   ],
+   "gravity_mag": 2.2,
+   "drag": [
+    0,
+    0
+   ],
+   "drag_mag": 0,
+   "thrust_accel": 0,
+   "burn_rate": 0,
+   "rho": 0
+  },
+  "pull": {
+   "planets": [
+    0,
+    0.8,
+    0,
+    0
+   ],
+   "black_holes": [
+    0
+   ]
+  },
+  "stations": [
+   {
+    "pos": [
+     1650,
+     590
+    ],
+    "vel": [
+     -5,
+     15
+    ],
+    "theta": 0.3,
+    "dist": 30,
+    "rel_speed": 5,
+    "in_dock_zone": true,
+    "used": false
+   }
+  ],
+  "tether": {
+   "station": 0,
+   "progress": 0.5
+  },
+  "meteoroids": [
+   [
+    900,
+    100,
+    -3,
+    1,
+    5,
+    0.4
+   ],
+   [
+    1000,
+    160,
+    2,
+    -1,
+    4,
+    1.7
+   ],
+   [
+    820,
+    40,
+    1,
+    2,
+    6,
+    3.1
+   ]
+  ],
+  "dust": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "oracle": {
+   "state": "ready",
+   "mode": "escape",
+   "iter": 90,
+   "loss": 0.003,
+   "loss_history": [
+    2.001,
+    1.693963449781228,
+    1.4340626211475784,
+    1.2140613194252667,
+    1.027834238065184,
+    0.8701964170141564,
+    0.7367588823428847,
+    0.6238064478291954,
+    0.5281942762314535,
+    0.44726032029685964,
+    0.37875120567512366,
+    0.3207594921593878,
+    0.2716705664732254,
+    0.23011768798537546,
+    0.1949439357288101,
+    0.1651699972477976,
+    0.1399669024456031,
+    0.11863294328485977,
+    0.10057413673572789,
+    0.08528768701855281,
+    0.07234798669450479,
+    0.061394766844637,
+    0.052123066413014806,
+    0.04427474143898618,
+    0.03763127777746836,
+    0.032007707198018626,
+    0.027247457473881936,
+    0.023217993076484613,
+    0.019807125102990413,
+    0.0169198876974129
+   ],
+   "latency_ms": 4.2,
+   "path": [
+    [
+     1500,
+     520
+    ],
+    [
+     1560,
+     544.9349466770456
+    ],
+    [
+     1620,
+     569.4807918509046
+    ],
+    [
+     1680,
+     593.2545058172095
+    ],
+    [
+     1740,
+     615.8851077208406
+    ],
+    [
+     1800,
+     637.0194545880925
+    ],
+    [
+     1860,
+     656.3277520046668
+    ],
+    [
+     1920,
+     673.5087004472055
+    ],
+    [
+     1980,
+     688.2941969615792
+    ],
+    [
+     2040,
+     700.453518819819
+    ],
+    [
+     2100,
+     709.7969238711172
+    ],
+    [
+     2160,
+     716.1786114046312
+    ],
+    [
+     2220,
+     719.4989973208109
+    ],
+    [
+     2280,
+     719.7062681079663
+    ],
+    [
+     2340,
+     716.7971893747874
+    ],
+    [
+     2400,
+     710.8171563219388
+    ],
+    [
+     2460,
+     701.8594853651364
+    ],
+    [
+     2520,
+     690.0639579636904
+    ],
+    [
+     2580,
+     675.6146393775842
+    ],
+    [
+     2640,
+     658.7370063906544
+    ],
+    [
+     2700,
+     639.6944288207912
+    ],
+    [
+     2760,
+     618.7840597220178
+    ],
+    [
+     2820,
+     596.3321984104664
+    ],
+    [
+     2880,
+     572.6891986726841
+    ],
+    [
+     2940,
+     548.2240016119734
+    ],
+    [
+     3000,
+     523.3183784458696
+    ],
+    [
+     3060,
+     498.3609730939783
+    ],
+    [
+     3120,
+     473.74123751959564
+    ],
+    [
+     3180,
+     449.84335446207604
+    ],
+    [
+     3240,
+     427.0402423936782
+    ],
+    [
+     3300,
+     405.68773625153125
+    ],
+    [
+     3360,
+     386.11903475245276
+    ],
+    [
+     3420,
+     368.63950093841436
+    ],
+    [
+     3480,
+     353.5218970884025
+    ],
+    [
+     3540,
+     341.0021283542833
+    ],
+    [
+     3600,
+     331.27556153980754
+    ]
+   ],
+   "goal": [
+    3700,
+    520
+   ],
+   "fuel_cost": 0
+  },
+  "landing": {
+   "active": false,
+   "planet": -1,
+   "altitude": 0,
+   "vx": 0,
+   "vy": 0,
+   "tilt_deg": 0,
+   "safe_vx": 6,
+   "safe_vy": 8,
+   "max_tilt_deg": 12,
+   "aligned": false,
+   "speed_ok": false,
+   "pad": {
+    "pos": [
+     6673.2,
+     173.2
+    ],
+    "normal_angle": 2.356,
+    "dist": 9999
+   }
+  },
+  "input": {
+   "device": "keyboard",
+   "connected": false,
+   "throttle": 0,
+   "steer": 0,
+   "l1": true
+  },
+  "events": [],
+  "physika": {
+   "step_ms": 0.7,
+   "net_force": [
+    2,
+    -1
+   ],
+   "tensors": [
+    {
+     "name": "pos",
+     "shape": "R[2]",
+     "value": [
+      1600,
+      560
+     ]
+    },
+    {
+     "name": "vel",
+     "shape": "R[2]",
+     "value": [
+      20,
+      3
+     ]
+    },
+    {
+     "name": "u",
+     "shape": "R[36,2]",
+     "value": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "oracle_shape": "u : R[36, 2]",
+   "oracle_loss_history": [
+    2.001,
+    1.693963449781228,
+    1.4340626211475784,
+    1.2140613194252667,
+    1.027834238065184,
+    0.8701964170141564,
+    0.7367588823428847,
+    0.6238064478291954,
+    0.5281942762314535,
+    0.44726032029685964,
+    0.37875120567512366,
+    0.3207594921593878,
+    0.2716705664732254,
+    0.23011768798537546,
+    0.1949439357288101,
+    0.1651699972477976,
+    0.1399669024456031,
+    0.11863294328485977,
+    0.10057413673572789,
+    0.08528768701855281,
+    0.07234798669450479,
+    0.061394766844637,
+    0.052123066413014806,
+    0.04427474143898618,
+    0.03763127777746836,
+    0.032007707198018626,
+    0.027247457473881936,
+    0.023217993076484613,
+    0.019807125102990413,
+    0.0169198876974129
+   ]
+  }
+ },
+ {
+  "type": "frame",
+  "tick": 5,
+  "t": 0.08333333333333333,
+  "phase": "space",
+  "outcome": null,
+  "rocket": {
+   "pos": [
+    3300,
+    -200
+   ],
+   "vel": [
+    18,
+    -6
+   ],
+   "angle": -1.2,
+   "ang_vel": 0,
+   "speed": 19,
+   "fuel": 25,
+   "fuel_frac": 0.25,
+   "hull": 60,
+   "hull_frac": 0.6,
+   "thrust": 0,
+   "steer": 0,
+   "on_ground": false,
+   "ground_planet": -1,
+   "altitude": 420,
+   "nearest": {
+    "kind": "black_hole",
+    "index": 0,
+    "dist": 330
+   }
+  },
+  "forces": {
+   "gravity": [
+    4,
+    -1
+   ],
+   "gravity_mag": 4.1,
+   "drag": [
+    0,
+    0
+   ],
+   "drag_mag": 0,
+   "thrust_accel": 0,
+   "burn_rate": 0,
+   "rho": 0
+  },
+  "pull": {
+   "planets": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "black_holes": [
+    0.7
+   ]
+  },
+  "stations": [
+   {
+    "pos": [
+     2086.6009467376816,
+     588.6560619984018
+    ],
+    "vel": [
+     -5,
+     15
+    ],
+    "theta": 0.3,
+    "dist": 400,
+    "rel_speed": 20,
+    "in_dock_zone": false,
+    "used": false
+   }
+  ],
+  "tether": null,
+  "meteoroids": [
+   [
+    900,
+    100,
+    -3,
+    1,
+    5,
+    0.4
+   ],
+   [
+    1000,
+    160,
+    2,
+    -1,
+    4,
+    1.7
+   ],
+   [
+    820,
+    40,
+    1,
+    2,
+    6,
+    3.1
+   ]
+  ],
+  "dust": [
+   [
+    3660,
+    -300,
+    3606.861508561767,
+    -203.2429862994067,
+    3467.34100545554,
+    -281.0899189199778,
+    3563.9539182973367,
+    -467.1576501207316,
+    3799.715419623276,
+    -358.1184236253766,
+    3684.9256528695814,
+    -70.19000569018897,
+    3343.061266148521,
+    -183.78258716182464,
+    3301.270316754236,
+    -411.8998496329887,
+    3700.9837380249087,
+    -641.3770417800772,
+    3983.7989369111133,
+    -215.4578446814885,
+    3537.434985462296,
+    125.42404604805415,
+    3134.3206030562915,
+    -335.09557325566493,
+    3602.2305517859777,
+    -803.9950641015546,
+    4139.808869035613,
+    -335.8801464669996,
+    4035.75550301043,
+    79.73825405946008,
+    3229.7626798488336,
+    191.0695742634465,
+    3052.925363042153,
+    -654.7017642998691,
+    3643.0141235290175,
+    -377.91524354727017,
+    3714.3382944627247,
+    -247.05895335984326,
+    3542.147344513441,
+    -147.61210594947667,
+    3408.468103935323,
+    -357.58066333301304,
+    3487.2977480649497,
+    -508.4878951132858,
+    3831.215984692703,
+    -447.0209795321192,
+    3785.0203262893765,
+    -50.023043342445874,
+    3335.62860632513,
+    -73.69983162532336,
+    3329.5771328614555,
+    -574.0373568121124,
+    3878.653650879002,
+    -616.9166181376473,
+    3965.2790711446005,
+    -22.057199798703095,
+    3667.8216602310854,
+    191.3412484246557,
+    3078.4843043175347,
+    -189.9528321271544,
+    3443.1568973105896,
+    -847.9965703713474,
+    4170.291610505192,
+    -507.88573541105484,
+    3862.8048478078244,
+    287.93674146859223,
+    3528.574870069153,
+    -261.79724074937013,
+    3537.125703600659,
+    -399.85400769267017,
+    3634.0131942977764,
+    -451.22203084756444,
+    3789.8312866918404,
+    -271.2235757447132,
+    3581.779943093214,
+    -71.72597711015496,
+    3334.0104201790264,
+    -302.3544482712474,
+    3581.2426959196905,
+    -602.4188544777571
+   ]
+  ],
+  "oracle": {
+   "state": "idle",
+   "mode": "escape",
+   "iter": 0,
+   "loss": 0,
+   "loss_history": [],
+   "latency_ms": 0,
+   "path": [],
+   "goal": [
+    0,
+    0
+   ],
+   "fuel_cost": 0
+  },
+  "landing": {
+   "active": false,
+   "planet": -1,
+   "altitude": 0,
+   "vx": 0,
+   "vy": 0,
+   "tilt_deg": 0,
+   "safe_vx": 6,
+   "safe_vy": 8,
+   "max_tilt_deg": 12,
+   "aligned": false,
+   "speed_ok": false,
+   "pad": {
+    "pos": [
+     6673.2,
+     173.2
+    ],
+    "normal_angle": 2.356,
+    "dist": 9999
+   }
+  },
+  "input": {
+   "device": "keyboard",
+   "connected": false,
+   "throttle": 0,
+   "steer": 0,
+   "l1": false
+  },
+  "events": [
+   {
+    "type": "ring_enter",
+    "kind": "black_hole",
+    "index": 0
+   },
+   {
+    "type": "meteoroid_hit",
+    "damage": 12,
+    "index": 1
+   }
+  ],
+  "physika": {
+   "step_ms": 0.7,
+   "net_force": [
+    4,
+    -1
+   ],
+   "tensors": [
+    {
+     "name": "pos",
+     "shape": "R[2]",
+     "value": [
+      3300,
+      -200
+     ]
+    },
+    {
+     "name": "vel",
+     "shape": "R[2]",
+     "value": [
+      18,
+      -6
+     ]
+    },
+    {
+     "name": "u",
+     "shape": "R[36,2]",
+     "value": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "oracle_shape": "u : R[36, 2]",
+   "oracle_loss_history": []
+  }
+ },
+ {
+  "type": "frame",
+  "tick": 6,
+  "t": 0.1,
+  "phase": "space",
+  "outcome": null,
+  "rocket": {
+   "pos": [
+    3470,
+    -240
+   ],
+   "vel": [
+    12,
+    -4
+   ],
+   "angle": -1.2,
+   "ang_vel": 0,
+   "speed": 12.6,
+   "fuel": 25,
+   "fuel_frac": 0.25,
+   "hull": 100,
+   "hull_frac": 1,
+   "thrust": 0,
+   "steer": 0,
+   "on_ground": false,
+   "ground_planet": -1,
+   "altitude": 100,
+   "nearest": {
+    "kind": "black_hole",
+    "index": 0,
+    "dist": 190
+   }
+  },
+  "forces": {
+   "gravity": [
+    9,
+    -2
+   ],
+   "gravity_mag": 9.2,
+   "drag": [
+    0,
+    0
+   ],
+   "drag_mag": 0,
+   "thrust_accel": 0,
+   "burn_rate": 0,
+   "rho": 0
+  },
+  "pull": {
+   "planets": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "black_holes": [
+    0.9
+   ]
+  },
+  "stations": [
+   {
+    "pos": [
+     2086.6009467376816,
+     588.6560619984018
+    ],
+    "vel": [
+     -5,
+     15
+    ],
+    "theta": 0.3,
+    "dist": 400,
+    "rel_speed": 20,
+    "in_dock_zone": false,
+    "used": false
+   }
+  ],
+  "tether": null,
+  "meteoroids": [
+   [
+    900,
+    100,
+    -3,
+    1,
+    5,
+    0.4
+   ],
+   [
+    1000,
+    160,
+    2,
+    -1,
+    4,
+    1.7
+   ],
+   [
+    820,
+    40,
+    1,
+    2,
+    6,
+    3.1
+   ]
+  ],
+  "dust": [
+   [
+    3660,
+    -300,
+    3606.861508561767,
+    -203.2429862994067,
+    3467.34100545554,
+    -281.0899189199778,
+    3563.9539182973367,
+    -467.1576501207316,
+    3799.715419623276,
+    -358.1184236253766,
+    3684.9256528695814,
+    -70.19000569018897,
+    3343.061266148521,
+    -183.78258716182464,
+    3301.270316754236,
+    -411.8998496329887,
+    3700.9837380249087,
+    -641.3770417800772,
+    3983.7989369111133,
+    -215.4578446814885,
+    3537.434985462296,
+    125.42404604805415,
+    3134.3206030562915,
+    -335.09557325566493,
+    3602.2305517859777,
+    -803.9950641015546,
+    4139.808869035613,
+    -335.8801464669996,
+    4035.75550301043,
+    79.73825405946008,
+    3229.7626798488336,
+    191.0695742634465,
+    3052.925363042153,
+    -654.7017642998691,
+    3643.0141235290175,
+    -377.91524354727017,
+    3714.3382944627247,
+    -247.05895335984326,
+    3542.147344513441,
+    -147.61210594947667,
+    3408.468103935323,
+    -357.58066333301304,
+    3487.2977480649497,
+    -508.4878951132858,
+    3831.215984692703,
+    -447.0209795321192,
+    3785.0203262893765,
+    -50.023043342445874,
+    3335.62860632513,
+    -73.69983162532336,
+    3329.5771328614555,
+    -574.0373568121124,
+    3878.653650879002,
+    -616.9166181376473,
+    3965.2790711446005,
+    -22.057199798703095,
+    3667.8216602310854,
+    191.3412484246557,
+    3078.4843043175347,
+    -189.9528321271544,
+    3443.1568973105896,
+    -847.9965703713474,
+    4170.291610505192,
+    -507.88573541105484,
+    3862.8048478078244,
+    287.93674146859223,
+    3528.574870069153,
+    -261.79724074937013,
+    3537.125703600659,
+    -399.85400769267017,
+    3634.0131942977764,
+    -451.22203084756444,
+    3789.8312866918404,
+    -271.2235757447132,
+    3581.779943093214,
+    -71.72597711015496,
+    3334.0104201790264,
+    -302.3544482712474,
+    3581.2426959196905,
+    -602.4188544777571
+   ]
+  ],
+  "oracle": {
+   "state": "idle",
+   "mode": "escape",
+   "iter": 0,
+   "loss": 0,
+   "loss_history": [],
+   "latency_ms": 0,
+   "path": [],
+   "goal": [
+    0,
+    0
+   ],
+   "fuel_cost": 0
+  },
+  "landing": {
+   "active": false,
+   "planet": -1,
+   "altitude": 0,
+   "vx": 0,
+   "vy": 0,
+   "tilt_deg": 0,
+   "safe_vx": 6,
+   "safe_vy": 8,
+   "max_tilt_deg": 12,
+   "aligned": false,
+   "speed_ok": false,
+   "pad": {
+    "pos": [
+     6673.2,
+     173.2
+    ],
+    "normal_angle": 2.356,
+    "dist": 9999
+   }
+  },
+  "input": {
+   "device": "keyboard",
+   "connected": false,
+   "throttle": 0,
+   "steer": 0,
+   "l1": false
+  },
+  "events": [],
+  "physika": {
+   "step_ms": 0.7,
+   "net_force": [
+    9,
+    -2
+   ],
+   "tensors": [
+    {
+     "name": "pos",
+     "shape": "R[2]",
+     "value": [
+      3470,
+      -240
+     ]
+    },
+    {
+     "name": "vel",
+     "shape": "R[2]",
+     "value": [
+      12,
+      -4
+     ]
+    },
+    {
+     "name": "u",
+     "shape": "R[36,2]",
+     "value": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "oracle_shape": "u : R[36, 2]",
+   "oracle_loss_history": []
+  }
+ },
+ {
+  "type": "frame",
+  "tick": 7,
+  "t": 0.11666666666666667,
+  "phase": "landing",
+  "outcome": null,
+  "rocket": {
+   "pos": [
+    6631,
+    131
+   ],
+   "vel": [
+    1,
+    -4
+   ],
+   "angle": 2.356,
+   "ang_vel": 0,
+   "speed": 4.1,
+   "fuel": 12,
+   "fuel_frac": 0.12,
+   "hull": 100,
+   "hull_frac": 1,
+   "thrust": 0,
+   "steer": 0,
+   "on_ground": false,
+   "ground_planet": -1,
+   "altitude": 70,
+   "nearest": {
+    "kind": "planet",
+    "index": 3,
+    "dist": 250
+   }
+  },
+  "forces": {
+   "gravity": [
+    2,
+    2
+   ],
+   "gravity_mag": 2.8,
+   "drag": [
+    0,
+    0
+   ],
+   "drag_mag": 0,
+   "thrust_accel": 0,
+   "burn_rate": 0,
+   "rho": 0.2
+  },
+  "pull": {
+   "planets": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "black_holes": [
+    0
+   ]
+  },
+  "stations": [
+   {
+    "pos": [
+     2086.6009467376816,
+     588.6560619984018
+    ],
+    "vel": [
+     -5,
+     15
+    ],
+    "theta": 0.3,
+    "dist": 400,
+    "rel_speed": 20,
+    "in_dock_zone": false,
+    "used": false
+   }
+  ],
+  "tether": null,
+  "meteoroids": [
+   [
+    900,
+    100,
+    -3,
+    1,
+    5,
+    0.4
+   ],
+   [
+    1000,
+    160,
+    2,
+    -1,
+    4,
+    1.7
+   ],
+   [
+    820,
+    40,
+    1,
+    2,
+    6,
+    3.1
+   ]
+  ],
+  "dust": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "oracle": {
+   "state": "idle",
+   "mode": "escape",
+   "iter": 0,
+   "loss": 0,
+   "loss_history": [],
+   "latency_ms": 0,
+   "path": [],
+   "goal": [
+    0,
+    0
+   ],
+   "fuel_cost": 0
+  },
+  "landing": {
+   "active": true,
+   "planet": 3,
+   "altitude": 70,
+   "vx": 4.5,
+   "vy": -5,
+   "tilt_deg": 6,
+   "safe_vx": 6,
+   "safe_vy": 8,
+   "max_tilt_deg": 12,
+   "aligned": true,
+   "speed_ok": false,
+   "pad": {
+    "pos": [
+     6673.2,
+     173.2
+    ],
+    "normal_angle": 2.356,
+    "dist": 60
+   }
+  },
+  "input": {
+   "device": "keyboard",
+   "connected": false,
+   "throttle": 0,
+   "steer": 0,
+   "l1": false
+  },
+  "events": [],
+  "physika": {
+   "step_ms": 0.7,
+   "net_force": [
+    2,
+    2
+   ],
+   "tensors": [
+    {
+     "name": "pos",
+     "shape": "R[2]",
+     "value": [
+      6631,
+      131
+     ]
+    },
+    {
+     "name": "vel",
+     "shape": "R[2]",
+     "value": [
+      1,
+      -4
+     ]
+    },
+    {
+     "name": "u",
+     "shape": "R[36,2]",
+     "value": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "oracle_shape": "u : R[36, 2]",
+   "oracle_loss_history": []
+  }
+ },
+ {
+  "type": "frame",
+  "tick": 8,
+  "t": 0.13333333333333333,
+  "phase": "landed",
+  "outcome": "landed",
+  "rocket": {
+   "pos": [
+    6666.2,
+    166.2
+   ],
+   "vel": [
+    0,
+    0
+   ],
+   "angle": 2.356,
+   "ang_vel": 0,
+   "speed": 0,
+   "fuel": 10,
+   "fuel_frac": 0.1,
+   "hull": 100,
+   "hull_frac": 1,
+   "thrust": 0,
+   "steer": 0,
+   "on_ground": true,
+   "ground_planet": 3,
+   "altitude": 0,
+   "nearest": {
+    "kind": "planet",
+    "index": 3,
+    "dist": 187
+   }
+  },
+  "forces": {
+   "gravity": [
+    0,
+    -6
+   ],
+   "gravity_mag": 6,
+   "drag": [
+    0,
+    0
+   ],
+   "drag_mag": 0,
+   "thrust_accel": 0,
+   "burn_rate": 0,
+   "rho": 0
+  },
+  "pull": {
+   "planets": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "black_holes": [
+    0
+   ]
+  },
+  "stations": [
+   {
+    "pos": [
+     2086.6009467376816,
+     588.6560619984018
+    ],
+    "vel": [
+     -5,
+     15
+    ],
+    "theta": 0.3,
+    "dist": 400,
+    "rel_speed": 20,
+    "in_dock_zone": false,
+    "used": false
+   }
+  ],
+  "tether": null,
+  "meteoroids": [
+   [
+    900,
+    100,
+    -3,
+    1,
+    5,
+    0.4
+   ],
+   [
+    1000,
+    160,
+    2,
+    -1,
+    4,
+    1.7
+   ],
+   [
+    820,
+    40,
+    1,
+    2,
+    6,
+    3.1
+   ]
+  ],
+  "dust": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "oracle": {
+   "state": "idle",
+   "mode": "escape",
+   "iter": 0,
+   "loss": 0,
+   "loss_history": [],
+   "latency_ms": 0,
+   "path": [],
+   "goal": [
+    0,
+    0
+   ],
+   "fuel_cost": 0
+  },
+  "landing": {
+   "active": true,
+   "planet": 3,
+   "altitude": 0,
+   "vx": 0,
+   "vy": 0,
+   "tilt_deg": 0,
+   "safe_vx": 6,
+   "safe_vy": 8,
+   "max_tilt_deg": 12,
+   "aligned": true,
+   "speed_ok": true,
+   "pad": {
+    "pos": [
+     6673.2,
+     173.2
+    ],
+    "normal_angle": 2.356,
+    "dist": 3
+   }
+  },
+  "input": {
+   "device": "keyboard",
+   "connected": false,
+   "throttle": 0,
+   "steer": 0,
+   "l1": false
+  },
+  "events": [
+   {
+    "type": "touchdown",
+    "vx": 1,
+    "vy": -2,
+    "tilt_deg": 2
+   }
+  ],
+  "physika": {
+   "step_ms": 0.7,
+   "net_force": [
+    0,
+    -6
+   ],
+   "tensors": [
+    {
+     "name": "pos",
+     "shape": "R[2]",
+     "value": [
+      6666.2,
+      166.2
+     ]
+    },
+    {
+     "name": "vel",
+     "shape": "R[2]",
+     "value": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "u",
+     "shape": "R[36,2]",
+     "value": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "oracle_shape": "u : R[36, 2]",
+   "oracle_loss_history": []
+  }
+ },
+ {
+  "type": "frame",
+  "tick": 9,
+  "t": 0.15,
+  "phase": "crashed",
+  "outcome": "crashed",
+  "rocket": {
+   "pos": [
+    6660,
+    190
+   ],
+   "vel": [
+    0,
+    0
+   ],
+   "angle": 0,
+   "ang_vel": 0,
+   "speed": 0,
+   "fuel": 100,
+   "fuel_frac": 1,
+   "hull": 100,
+   "hull_frac": 1,
+   "thrust": 0,
+   "steer": 0,
+   "on_ground": false,
+   "ground_planet": -1,
+   "altitude": 0,
+   "nearest": {
+    "kind": "planet",
+    "index": 3,
+    "dist": 185
+   }
+  },
+  "forces": {
+   "gravity": [
+    0,
+    -6
+   ],
+   "gravity_mag": 6,
+   "drag": [
+    0,
+    0
+   ],
+   "drag_mag": 0,
+   "thrust_accel": 0,
+   "burn_rate": 0,
+   "rho": 0
+  },
+  "pull": {
+   "planets": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "black_holes": [
+    0
+   ]
+  },
+  "stations": [
+   {
+    "pos": [
+     2086.6009467376816,
+     588.6560619984018
+    ],
+    "vel": [
+     -5,
+     15
+    ],
+    "theta": 0.3,
+    "dist": 400,
+    "rel_speed": 20,
+    "in_dock_zone": false,
+    "used": false
+   }
+  ],
+  "tether": null,
+  "meteoroids": [
+   [
+    900,
+    100,
+    -3,
+    1,
+    5,
+    0.4
+   ],
+   [
+    1000,
+    160,
+    2,
+    -1,
+    4,
+    1.7
+   ],
+   [
+    820,
+    40,
+    1,
+    2,
+    6,
+    3.1
+   ]
+  ],
+  "dust": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "oracle": {
+   "state": "idle",
+   "mode": "escape",
+   "iter": 0,
+   "loss": 0,
+   "loss_history": [],
+   "latency_ms": 0,
+   "path": [],
+   "goal": [
+    0,
+    0
+   ],
+   "fuel_cost": 0
+  },
+  "landing": {
+   "active": true,
+   "planet": 3,
+   "altitude": 0,
+   "vx": 0,
+   "vy": 0,
+   "tilt_deg": 0,
+   "safe_vx": 6,
+   "safe_vy": 8,
+   "max_tilt_deg": 12,
+   "aligned": false,
+   "speed_ok": false,
+   "pad": {
+    "pos": [
+     6673.2,
+     173.2
+    ],
+    "normal_angle": 2.356,
+    "dist": 20
+   }
+  },
+  "input": {
+   "device": "keyboard",
+   "connected": false,
+   "throttle": 0,
+   "steer": 0,
+   "l1": false
+  },
+  "events": [
+   {
+    "type": "crash",
+    "planet": 3,
+    "vx": 9,
+    "vy": -14,
+    "tilt_deg": 30
+   }
+  ],
+  "physika": {
+   "step_ms": 0.7,
+   "net_force": [
+    0,
+    -6
+   ],
+   "tensors": [
+    {
+     "name": "pos",
+     "shape": "R[2]",
+     "value": [
+      6660,
+      190
+     ]
+    },
+    {
+     "name": "vel",
+     "shape": "R[2]",
+     "value": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "u",
+     "shape": "R[36,2]",
+     "value": [
+      [
+       0,
+       0
+      ]
+     ]
+    }
+   ],
+   "oracle_shape": "u : R[36, 2]",
+   "oracle_loss_history": []
+  }
+ }
+]

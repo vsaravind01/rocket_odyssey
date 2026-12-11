@@ -1,0 +1,380 @@
+{
+  "sha256": "5f5cf24f853232bbd7f4415b0487f31a2323afa52b782c1b1ae8ca20e3f01614",
+  "modules": [
+    {
+      "file": "physics/world_step.phyk",
+      "module": "world_step",
+      "functions": [
+        {
+          "name": "relu",
+          "signature": "relu(x : ℝ[n]) -> ℝ[n]",
+          "shapes": [
+            "x : ℝ[n]"
+          ],
+          "returns": "ℝ[n]"
+        },
+        {
+          "name": "clamp01",
+          "signature": "clamp01(x : ℝ) -> ℝ",
+          "shapes": [
+            "x : ℝ"
+          ],
+          "returns": "ℝ"
+        },
+        {
+          "name": "clamp01v",
+          "signature": "clamp01v(x : ℝ[n]) -> ℝ[n]",
+          "shapes": [
+            "x : ℝ[n]"
+          ],
+          "returns": "ℝ[n]"
+        },
+        {
+          "name": "step_gate",
+          "signature": "step_gate(x : ℝ[n]) -> ℝ[n]",
+          "shapes": [
+            "x : ℝ[n]"
+          ],
+          "returns": "ℝ[n]"
+        },
+        {
+          "name": "wrap_angle",
+          "signature": "wrap_angle(a : ℝ) -> ℝ",
+          "shapes": [
+            "a : ℝ"
+          ],
+          "returns": "ℝ"
+        },
+        {
+          "name": "gravity_accel",
+          "signature": "gravity_accel(pos : ℝ[2], b_pos : ℝ[N, 2], b_gm : ℝ[N], b_ring : ℝ[N]) -> ℝ[2]",
+          "shapes": [
+            "pos : ℝ[2]",
+            "b_pos : ℝ[N, 2]",
+            "b_gm : ℝ[N]",
+            "b_ring : ℝ[N]"
+          ],
+          "returns": "ℝ[2]"
+        },
+        {
+          "name": "gravity_accel_cloud",
+          "signature": "gravity_accel_cloud(m_pos : ℝ[K, 2], b_pos : ℝ[N, 2], b_gm : ℝ[N], b_ring : ℝ[N]) -> ℝ[2, K]",
+          "shapes": [
+            "m_pos : ℝ[K, 2]",
+            "b_pos : ℝ[N, 2]",
+            "b_gm : ℝ[N]",
+            "b_ring : ℝ[N]"
+          ],
+          "returns": "ℝ[2, K]"
+        },
+        {
+          "name": "drag_accel",
+          "signature": "drag_accel(pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_rad : ℝ[P], p_atm_rho : ℝ[P], p_atm_h : ℝ[P]) -> ℝ[3]",
+          "shapes": [
+            "pos : ℝ[2]",
+            "vel : ℝ[2]",
+            "p_pos : ℝ[P, 2]",
+            "p_rad : ℝ[P]",
+            "p_atm_rho : ℝ[P]",
+            "p_atm_h : ℝ[P]"
+          ],
+          "returns": "ℝ[3]"
+        },
+        {
+          "name": "thrust_of",
+          "signature": "thrust_of(thrust_in : ℝ, fuel : ℝ) -> ℝ",
+          "shapes": [
+            "thrust_in : ℝ",
+            "fuel : ℝ"
+          ],
+          "returns": "ℝ"
+        },
+        {
+          "name": "ring_pull",
+          "signature": "ring_pull(pos : ℝ[2], b_pos : ℝ[N, 2], b_ring : ℝ[N], b_core : ℝ[N]) -> ℝ[N]",
+          "shapes": [
+            "pos : ℝ[2]",
+            "b_pos : ℝ[N, 2]",
+            "b_ring : ℝ[N]",
+            "b_core : ℝ[N]"
+          ],
+          "returns": "ℝ[N]"
+        },
+        {
+          "name": "station_step",
+          "signature": "station_step(s_theta : ℝ[S], s_center : ℝ[S, 2], s_parent_mass : ℝ[S], s_orbit_r : ℝ[S]) -> ℝ[5, S]",
+          "shapes": [
+            "s_theta : ℝ[S]",
+            "s_center : ℝ[S, 2]",
+            "s_parent_mass : ℝ[S]",
+            "s_orbit_r : ℝ[S]"
+          ],
+          "returns": "ℝ[5, S]"
+        },
+        {
+          "name": "meteoroid_step",
+          "signature": "meteoroid_step(m_pos : ℝ[K, 2], m_vel : ℝ[K, 2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B]) -> ℝ[5, K]",
+          "shapes": [
+            "m_pos : ℝ[K, 2]",
+            "m_vel : ℝ[K, 2]",
+            "p_pos : ℝ[P, 2]",
+            "p_mass : ℝ[P]",
+            "p_rad : ℝ[P]",
+            "p_grav_rad : ℝ[P]",
+            "b_pos : ℝ[B, 2]",
+            "b_mass : ℝ[B]",
+            "b_grav_rad : ℝ[B]",
+            "b_kill_rad : ℝ[B]"
+          ],
+          "returns": "ℝ[5, K]"
+        },
+        {
+          "name": "rocket_step",
+          "signature": "rocket_step(pos : ℝ[2], vel : ℝ[2], angle : ℝ, ang_vel : ℝ, fuel : ℝ, thrust_in : ℝ, steer_in : ℝ, p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], p_atm_rho : ℝ[P], p_atm_h : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], tether_pos : ℝ[2], tether_vel : ℝ[2], tether_k : ℝ, mt : ℝ[5, K], st : ℝ[5, S]) -> ℝ[32]",
+          "shapes": [
+            "pos : ℝ[2]",
+            "vel : ℝ[2]",
+            "angle : ℝ",
+            "ang_vel : ℝ",
+            "fuel : ℝ",
+            "thrust_in : ℝ",
+            "steer_in : ℝ",
+            "p_pos : ℝ[P, 2]",
+            "p_mass : ℝ[P]",
+            "p_rad : ℝ[P]",
+            "p_grav_rad : ℝ[P]",
+            "p_atm_rho : ℝ[P]",
+            "p_atm_h : ℝ[P]",
+            "b_pos : ℝ[B, 2]",
+            "b_mass : ℝ[B]",
+            "b_grav_rad : ℝ[B]",
+            "b_kill_rad : ℝ[B]",
+            "tether_pos : ℝ[2]",
+            "tether_vel : ℝ[2]",
+            "tether_k : ℝ",
+            "mt : ℝ[5, K]",
+            "st : ℝ[5, S]"
+          ],
+          "returns": "ℝ[32]"
+        },
+        {
+          "name": "world_step",
+          "signature": "world_step(pos : ℝ[2], vel : ℝ[2], angle : ℝ, ang_vel : ℝ, fuel : ℝ, thrust_in : ℝ, steer_in : ℝ, p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], p_atm_rho : ℝ[P], p_atm_h : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], m_pos : ℝ[K, 2], m_vel : ℝ[K, 2], s_theta : ℝ[S], s_center : ℝ[S, 2], s_parent_mass : ℝ[S], s_orbit_r : ℝ[S], tether_pos : ℝ[2], tether_vel : ℝ[2], tether_k : ℝ) -> ℝ[N]",
+          "shapes": [
+            "pos : ℝ[2]",
+            "vel : ℝ[2]",
+            "angle : ℝ",
+            "ang_vel : ℝ",
+            "fuel : ℝ",
+            "thrust_in : ℝ",
+            "steer_in : ℝ",
+            "p_pos : ℝ[P, 2]",
+            "p_mass : ℝ[P]",
+            "p_rad : ℝ[P]",
+            "p_grav_rad : ℝ[P]",
+            "p_atm_rho : ℝ[P]",
+            "p_atm_h : ℝ[P]",
+            "b_pos : ℝ[B, 2]",
+            "b_mass : ℝ[B]",
+            "b_grav_rad : ℝ[B]",
+            "b_kill_rad : ℝ[B]",
+            "m_pos : ℝ[K, 2]",
+            "m_vel : ℝ[K, 2]",
+            "s_theta : ℝ[S]",
+            "s_center : ℝ[S, 2]",
+            "s_parent_mass : ℝ[S]",
+            "s_orbit_r : ℝ[S]",
+            "tether_pos : ℝ[2]",
+            "tether_vel : ℝ[2]",
+            "tether_k : ℝ"
+          ],
+          "returns": "ℝ[N]"
+        }
+      ]
+    },
+    {
+      "file": "physics/blackhole_dust.phyk",
+      "module": "blackhole_dust",
+      "functions": [
+        {
+          "name": "dust_gate",
+          "signature": "dust_gate(x : ℝ[n]) -> ℝ[n]",
+          "shapes": [
+            "x : ℝ[n]"
+          ],
+          "returns": "ℝ[n]"
+        },
+        {
+          "name": "dust_step",
+          "signature": "dust_step(dust_pos : ℝ[D, 2], dust_vel : ℝ[D, 2], bh_pos : ℝ[2], bh_gm : ℝ, kill_rad : ℝ, rim_rad : ℝ, rnd : ℝ[D, 2]) -> ℝ[4, D]",
+          "shapes": [
+            "dust_pos : ℝ[D, 2]",
+            "dust_vel : ℝ[D, 2]",
+            "bh_pos : ℝ[2]",
+            "bh_gm : ℝ",
+            "kill_rad : ℝ",
+            "rim_rad : ℝ",
+            "rnd : ℝ[D, 2]"
+          ],
+          "returns": "ℝ[4, D]"
+        },
+        {
+          "name": "dust_init",
+          "signature": "dust_init(bh_pos : ℝ[2], bh_gm : ℝ, kill_rad : ℝ, rim_rad : ℝ, rnd : ℝ[D, 2]) -> ℝ[4, D]",
+          "shapes": [
+            "bh_pos : ℝ[2]",
+            "bh_gm : ℝ",
+            "kill_rad : ℝ",
+            "rim_rad : ℝ",
+            "rnd : ℝ[D, 2]"
+          ],
+          "returns": "ℝ[4, D]"
+        }
+      ]
+    },
+    {
+      "file": "physics/nav_oracle.phyk",
+      "module": "nav_oracle",
+      "functions": [
+        {
+          "name": "plan_accel",
+          "signature": "plan_accel(u : ℝ[2]) -> ℝ[2]",
+          "shapes": [
+            "u : ℝ[2]"
+          ],
+          "returns": "ℝ[2]"
+        },
+        {
+          "name": "rollout",
+          "signature": "rollout(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B]) -> ℝ[37, 2]",
+          "shapes": [
+            "u : ℝ[36, 2]",
+            "pos : ℝ[2]",
+            "vel : ℝ[2]",
+            "p_pos : ℝ[P, 2]",
+            "p_mass : ℝ[P]",
+            "p_grav_rad : ℝ[P]",
+            "b_pos : ℝ[B, 2]",
+            "b_mass : ℝ[B]",
+            "b_grav_rad : ℝ[B]"
+          ],
+          "returns": "ℝ[37, 2]"
+        },
+        {
+          "name": "plan_loss",
+          "signature": "plan_loss(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], goal : ℝ[2], w_fuel : ℝ) -> ℝ",
+          "shapes": [
+            "u : ℝ[36, 2]",
+            "pos : ℝ[2]",
+            "vel : ℝ[2]",
+            "p_pos : ℝ[P, 2]",
+            "p_mass : ℝ[P]",
+            "p_rad : ℝ[P]",
+            "p_grav_rad : ℝ[P]",
+            "b_pos : ℝ[B, 2]",
+            "b_mass : ℝ[B]",
+            "b_grav_rad : ℝ[B]",
+            "b_kill_rad : ℝ[B]",
+            "goal : ℝ[2]",
+            "w_fuel : ℝ"
+          ],
+          "returns": "ℝ"
+        },
+        {
+          "name": "oracle_loss",
+          "signature": "oracle_loss(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], goal : ℝ[2], w_fuel : ℝ) -> ℝ",
+          "shapes": [
+            "u : ℝ[36, 2]",
+            "pos : ℝ[2]",
+            "vel : ℝ[2]",
+            "p_pos : ℝ[P, 2]",
+            "p_mass : ℝ[P]",
+            "p_rad : ℝ[P]",
+            "p_grav_rad : ℝ[P]",
+            "b_pos : ℝ[B, 2]",
+            "b_mass : ℝ[B]",
+            "b_grav_rad : ℝ[B]",
+            "b_kill_rad : ℝ[B]",
+            "goal : ℝ[2]",
+            "w_fuel : ℝ"
+          ],
+          "returns": "ℝ"
+        },
+        {
+          "name": "oracle_grad",
+          "signature": "oracle_grad(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], goal : ℝ[2], w_fuel : ℝ) -> ℝ[36, 2]",
+          "shapes": [
+            "u : ℝ[36, 2]",
+            "pos : ℝ[2]",
+            "vel : ℝ[2]",
+            "p_pos : ℝ[P, 2]",
+            "p_mass : ℝ[P]",
+            "p_rad : ℝ[P]",
+            "p_grav_rad : ℝ[P]",
+            "b_pos : ℝ[B, 2]",
+            "b_mass : ℝ[B]",
+            "b_grav_rad : ℝ[B]",
+            "b_kill_rad : ℝ[B]",
+            "goal : ℝ[2]",
+            "w_fuel : ℝ"
+          ],
+          "returns": "ℝ[36, 2]"
+        },
+        {
+          "name": "oracle_step",
+          "signature": "oracle_step(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_rad : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B], b_kill_rad : ℝ[B], goal : ℝ[2], w_fuel : ℝ, lr : ℝ) -> ℝ[36, 2]",
+          "shapes": [
+            "u : ℝ[36, 2]",
+            "pos : ℝ[2]",
+            "vel : ℝ[2]",
+            "p_pos : ℝ[P, 2]",
+            "p_mass : ℝ[P]",
+            "p_rad : ℝ[P]",
+            "p_grav_rad : ℝ[P]",
+            "b_pos : ℝ[B, 2]",
+            "b_mass : ℝ[B]",
+            "b_grav_rad : ℝ[B]",
+            "b_kill_rad : ℝ[B]",
+            "goal : ℝ[2]",
+            "w_fuel : ℝ",
+            "lr : ℝ"
+          ],
+          "returns": "ℝ[36, 2]"
+        },
+        {
+          "name": "oracle_path",
+          "signature": "oracle_path(u : ℝ[36, 2], pos : ℝ[2], vel : ℝ[2], p_pos : ℝ[P, 2], p_mass : ℝ[P], p_grav_rad : ℝ[P], b_pos : ℝ[B, 2], b_mass : ℝ[B], b_grav_rad : ℝ[B]) -> ℝ[37, 2]",
+          "shapes": [
+            "u : ℝ[36, 2]",
+            "pos : ℝ[2]",
+            "vel : ℝ[2]",
+            "p_pos : ℝ[P, 2]",
+            "p_mass : ℝ[P]",
+            "p_grav_rad : ℝ[P]",
+            "b_pos : ℝ[B, 2]",
+            "b_mass : ℝ[B]",
+            "b_grav_rad : ℝ[B]"
+          ],
+          "returns": "ℝ[37, 2]"
+        },
+        {
+          "name": "oracle_init",
+          "signature": "oracle_init(pos : ℝ[2], goal : ℝ[2]) -> ℝ[36, 2]",
+          "shapes": [
+            "pos : ℝ[2]",
+            "goal : ℝ[2]"
+          ],
+          "returns": "ℝ[36, 2]"
+        },
+        {
+          "name": "oracle_fuel",
+          "signature": "oracle_fuel(u : ℝ[36, 2]) -> ℝ",
+          "shapes": [
+            "u : ℝ[36, 2]"
+          ],
+          "returns": "ℝ"
+        }
+      ]
+    }
+  ]
+}
