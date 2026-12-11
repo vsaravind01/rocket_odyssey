@@ -24,8 +24,6 @@
   </tr>
 </table>
 
-## What it is
-
 Rocket Odyssey is a 2.5D space-flight game in three phases: liftoff from Earth, navigation through gravity wells, black holes and meteoroids, and a precision landing on Halcyon.
 
 Every equation of motion is written in [Physika](https://github.com/deepforestsci/physika). It is compiled ahead of time to PyTorch, runs at 60 Hz in a Python backend, and is streamed to a Three.js frontend that only draws. Hold `L1` and the Nav-Oracle uses Physika's `grad` to differentiate an 18-second flight simulation and plot a fuel-efficient arc.
