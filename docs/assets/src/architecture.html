@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rocket Odyssey architecture</title>
+<!-- Rendered to docs/assets/architecture.png by frontend/scripts/readme_assets.mjs. Connectors are measured from
+     the laid-out cards, so editing text never breaks an arrow. -->
+<style>
+  :root { --cy: #3de0ff; --am: #ffb020; --gn: #35f09a; --rd: #ff5a48; --ink: #d4f3ff; --mute: #6f94a6; --line: rgba(61, 224, 255, 0.28);
+    --mono: 'JetBrains Mono', 'IBM Plex Mono', 'SF Mono', ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace; --cut: 10px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #03080d; }
+  #canvas { position: relative; width: 1600px; padding: 44px 56px 40px; font-family: var(--mono); color: var(--ink);
+    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(20, 60, 90, 0.35), transparent 70%), #03080d; }
+  header { display: flex; flex-direction: column; gap: 18px; margin-bottom: 30px; }
+  .eyebrow { display: flex; align-items: center; gap: 12px; color: var(--cy); font-size: 12px; letter-spacing: 0.34em; font-weight: 600; }
+  .eyebrow i { width: 8px; height: 8px; background: var(--cy); transform: rotate(45deg); box-shadow: 0 0 10px var(--cy); }
+  h1 { margin: 10px 0 0; font-size: 30px; letter-spacing: 0.18em; font-weight: 800; color: #f2fbff; }
+  .sub { margin-top: 8px; font-size: 13px; color: #8fb3c4; letter-spacing: 0.02em; }
+  .legend { display: flex; gap: 30px; font-size: 11px; color: var(--mute); letter-spacing: 0.12em; }
+  .legend span { display: flex; align-items: center; gap: 8px; }
+  .sw { width: 14px; height: 14px; border: 1px solid var(--line); background: rgba(8, 22, 32, 0.9); }
+  .sw.phy { border-color: var(--am); background: rgba(255, 176, 32, 0.12); }
+  .ln { width: 26px; height: 0; border-top: 2px solid var(--gn); } .ln.dash { border-top: 2px dashed var(--am); } .ln.hw { border-top-color: #c88cff; }
+
+  .grid { position: relative; display: grid; grid-template-columns: 320px 600px 380px; column-gap: 0; align-items: start; }
+  .lane { position: relative; padding: 34px 18px 18px; border: 1px solid rgba(61, 224, 255, 0.14); background: rgba(6, 16, 24, 0.55);
+    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px); min-height: 100%; }
+  .lane > .lt { position: absolute; top: 12px; left: 18px; right: 18px; display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 0.26em; color: var(--cy); font-weight: 700; }
+  .lane > .lt em { font-style: normal; color: var(--mute); font-weight: 500; letter-spacing: 0.12em; }
+  .stack { display: flex; flex-direction: column; gap: 30px; }
+  .row { display: grid; gap: 22px; }
+
+  .card { position: relative; padding: 12px 14px 12px; background: var(--line);
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+  .card::before { content: ''; position: absolute; inset: 1px; background: rgba(7, 19, 28, 0.97); z-index: 0;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+  .card > * { position: relative; z-index: 1; }
+  .card.phy { background: rgba(255, 176, 32, 0.7); }
+  .card.phy::before { background: linear-gradient(180deg, rgba(40, 26, 4, 0.97), rgba(20, 14, 4, 0.97)); }
+  .card.hw { background: rgba(200, 140, 255, 0.6); }
+  .card.hw::before { background: rgba(22, 10, 34, 0.97); }
+  .card h3 { margin: 0; font-size: 13px; letter-spacing: 0.12em; font-weight: 700; color: #f2fbff; }
+  .card.phy h3 { color: #ffd27a; } .card.hw h3 { color: #e2c4ff; }
+  .card .k { margin-top: 3px; font-size: 10px; letter-spacing: 0.18em; color: var(--mute); }
+  .card.phy .k { color: #c99a4a; }
+  .card ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 11.5px; line-height: 1.6; color: #a9c7d4; }
+  .card li::before { content: '› '; color: var(--cy); } .card.phy li::before { color: var(--am); }
+  .card code { color: #f2fbff; font-family: inherit; }
+  .inner { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .inner .card { --cut: 7px; padding: 9px 11px; }
+  .inner .card h3 { font-size: 12px; }
+  .note { margin-top: 14px; font-size: 11px; color: var(--mute); letter-spacing: 0.06em; line-height: 1.5; text-align: center; }
+  .note b { color: var(--gn); font-weight: 600; }
+
+  #wires { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+  .lbl.rot { transform: translate(-50%, -50%) rotate(-90deg); }
+  .lbl { position: absolute; transform: translate(-50%, -50%); padding: 3px 5px; font-size: 10px; line-height: 1.35; letter-spacing: 0.04em; white-space: nowrap; text-align: center;
+    background: #03080d; border: 1px solid currentColor; }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <header>
+    <div>
+      <div class="eyebrow">ROCKET ODYSSEY · SYSTEM ARCHITECTURE</div>
+      <h1>PHYSIKA OWNS THE PHYSICS</h1>
+      <div class="sub">Physika computes every equation of motion. Python applies the game rules. The browser only draws.</div>
+    </div>
+    <div class="legend">
+      <span><i class="sw phy"></i>Physika (source or compiled)</span>
+      <span><i class="sw"></i>application code</span>
+      <span><i class="ln dash"></i>build time</span>
+      <span><i class="ln"></i>runtime data</span>
+      <span><i class="ln hw"></i>controller I/O</span>
+    </div>
+  </header>
+
+  <div class="grid" id="grid" style="grid-template-columns: 320px 84px 600px 104px 380px;">
+    <!-- ① build -->
+    <section class="lane">
+      <div class="lt">① BUILD <em>once, ahead of time</em></div>
+      <div class="stack">
+        <div class="card phy" id="phyk"><h3>physics/*.phyk</h3><div class="k">PHYSIKA SOURCE · TYPED ℝ TENSORS</div>
+          <ul><li><code>world_step</code> gravity · drag · thrust · contact · orbits</li>
+              <li><code>blackhole_dust</code> accretion dust</li>
+              <li><code>nav_oracle</code> differentiable planner (<code>grad</code>)</li></ul></div>
+        <div class="card" id="cli"><h3>physika CLI</h3><div class="k">TYPE-CHECK + CODEGEN</div>
+          <ul><li><code>physika f.phyk</code> — zero type errors or the build fails</li>
+              <li><code>--print-code</code> — emits PyTorch</li></ul></div>
+        <div class="card" id="aot"><h3>compile_physika.py</h3><div class="k">SCRIPTS/ · AOT BUILD</div>
+          <ul><li>writes modules + <code>manifest.json</code></li>
+              <li>sha256 source stamp · <code>--check</code></li></ul></div>
+        <div class="card phy" id="compiled"><h3>backend/compiled_physics/</h3><div class="k">GENERATED · PYTORCH</div>
+          <ul><li><code>world_step.py</code> · <code>blackhole_dust.py</code></li>
+              <li><code>nav_oracle.py</code> · <code>manifest.json</code></li></ul></div>
+      </div>
+    </section>
+    <div></div>
+
+    <!-- ② backend -->
+    <section class="lane">
+      <div class="lt">② BACKEND <em>Python · FastAPI · 60 Hz</em></div>
+      <div class="stack">
+        <div class="card" id="server"><h3>FastAPI server · backend/server.py</h3><div class="k">ws://localhost:8765/ws · /health</div>
+          <ul><li>fixed 60 Hz asyncio loop · per-client drop-oldest queues</li>
+              <li>modes: <code>menu</code> (idle scene) · <code>paused</code> (frozen) · <code>play</code></li></ul></div>
+        <div class="row" style="grid-template-columns: 1fr 190px; column-gap: 46px;">
+          <div class="card" id="sim"><h3>GameSim · backend/sim.py</h3><div class="k">ONE TICK = ONE PHYSIKA CALL + RULES</div>
+            <div class="inner">
+              <div class="card phy" id="pw"><h3>PhysikaWorld</h3><div class="k">COMPILED PHYSIKA</div>
+                <ul><li><code>world_step()</code></li><li><code>dust_step()</code></li><li>≈1–3 ms / tick</li></ul></div>
+              <div class="card" id="rules"><h3>Game rules</h3><div class="k">NOT PHYSICS</div>
+                <ul><li>docking · refuel</li><li>hull damage</li><li>landing limits</li></ul></div>
+            </div></div>
+          <div class="card phy" id="oracle"><h3>NavOracle</h3><div class="k">BACKGROUND THREAD</div>
+            <ul><li><code>grad(plan_loss, u)</code></li><li><code>u : ℝ[36,2]</code></li><li>40 iters ≈35 ms each</li><li>never blocks a tick</li></ul></div>
+        </div>
+        <div class="row" style="grid-template-columns: 1fr 1fr;">
+          <div class="card" id="input"><h3>InputManager</h3><div class="k">BACKEND/INPUTS.PY</div>
+            <ul><li>DualSense via pydualsense</li><li>keyboard fallback (ramped)</li><li>pad menu actions</li></ul></div>
+          <div class="card" id="haptics"><h3>HapticsDriver</h3><div class="k">BACKEND/HAPTICS.PY</div>
+            <ul><li>R2 resistance ∝ gravity</li><li>rumble ∝ thrust · impacts</li><li>lightbar = gravity gauge</li></ul></div>
+        </div>
+        <div class="card hw" id="pad"><h3>DualSense controller</h3><div class="k">OPTIONAL · KEYBOARD ALWAYS WORKS</div>
+          <ul><li>R2 throttle · L stick steer · L1 Nav-Oracle · R1 demo refuel · Options menu</li></ul></div>
+      </div>
+    </section>
+    <div></div>
+
+    <!-- ③ frontend -->
+    <section class="lane">
+      <div class="lt">③ FRONTEND <em>Vite · TS · Three.js</em></div>
+      <div class="stack">
+        <div class="card" id="link"><h3>BackendLink</h3><div class="k">NET/SOCKET.TS</div>
+          <ul><li>WebSocket · auto-reconnect</li><li>session handshake</li></ul></div>
+        <div class="card" id="proto"><h3>protocol.ts</h3><div class="k">TOLERANT NORMALISATION</div>
+          <ul><li><code>init</code> · <code>frame</code> · <code>pad</code> messages</li></ul></div>
+        <div class="row" style="grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="card" id="scene"><h3>World</h3><div class="k">THREE.JS</div>
+            <ul><li>planets · GLSL holes</li><li>particles · bloom</li><li>camera rig</li></ul></div>
+          <div class="card" id="hud"><h3>HUD</h3><div class="k">DOM + CANVAS</div>
+            <ul><li>vitals · nav map</li><li>landing gauges</li><li>Live Math HUD</li></ul></div>
+        </div>
+        <div class="card" id="menu"><h3>Menu · input.ts</h3><div class="k">PLAYER INPUT</div>
+          <ul><li>play · settings · demo · fullscreen</li><li>keyboard → <code>keys</code> messages</li></ul></div>
+      </div>
+      <div class="note">never integrates motion:<br><b>it draws backend state only</b></div>
+    </section>
+    <svg id="wires"></svg>
+  </div>
+</div>
+<script>
+  const grid = document.getElementById('grid'); const svg = document.getElementById('wires');
+  const gr = grid.getBoundingClientRect();
+  svg.setAttribute('width', gr.width); svg.setAttribute('height', gr.height);
+  const box = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { l: r.left - gr.left, r: r.right - gr.left, t: r.top - gr.top, b: r.bottom - gr.top, cx: (r.left + r.right) / 2 - gr.left, cy: (r.top + r.bottom) / 2 - gr.top }; };
+  const COL = { gn: '#35f09a', am: '#ffb020', hw: '#c88cff', cy: '#3de0ff' };
+  let defs = '<defs>';
+  for (const [k, c] of Object.entries(COL)) defs += `<marker id="ah-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${c}"/></marker>`;
+  svg.innerHTML = defs + '</defs>';
+  const labels = [];
+  function wire(pts, col, { dash = false, label = null, at = 0.5, both = false, rot = false, lx = null } = {}) {
+    const d = 'M' + pts.map((p) => p.join(',')).join(' L');
+    svg.insertAdjacentHTML('beforeend', `<path d="${d}" fill="none" stroke="${COL[col]}" stroke-width="2" ${dash ? 'stroke-dasharray="6 5"' : ''} marker-end="url(#ah-${col})" ${both ? `marker-start="url(#ah-${col})"` : ''} opacity="0.95"/>`);
+    if (label) {
+      // place the label at fraction `at` along the polyline
+      let L = 0; const seg = []; for (let i = 1; i < pts.length; i++) { const s = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(s); L += s; }
+      let want = L * at, i = 0; while (i < seg.length - 1 && want > seg[i]) { want -= seg[i]; i++; }
+      const f = seg[i] ? want / seg[i] : 0; const x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+      labels.push(`<div class="lbl${rot ? ' rot' : ''}" style="left:${lx ?? x}px;top:${y}px;color:${COL[col]}">${label}</div>`);
+    }
+  }
+  const down = (a, b, col, o = {}) => { const A = box(a), B = box(b); wire([[A.cx, A.b + 2], [A.cx, B.t - 3]], col, o); };
+  // build chain
+  down('phyk', 'cli', 'am', { dash: true }); down('cli', 'aot', 'am', { dash: true }); down('aot', 'compiled', 'am', { dash: true });
+  // compiled modules -> PhysikaWorld (imported at start)
+  { const A = box('compiled'), B = box('pw'); const gx = (A.r + box('sim').l) / 2; const y2 = B.cy;
+    wire([[A.r + 2, A.cy], [gx, A.cy], [gx, y2], [B.l - 3, y2]], 'am', { dash: true, label: 'imported at start-up', at: 0.5, rot: true }); }
+  // inside backend
+  { const S = box('server'), M = box('sim'); wire([[M.cx - 60, M.t - 2], [M.cx - 60, S.b + 3]], 'gn', { label: 'frame', at: 0.5 }); wire([[M.cx + 60, S.b + 2], [M.cx + 60, M.t - 3]], 'gn', { label: 'keys · start · menu', at: 0.5 }); }
+  { const O = box('oracle'), M = box('sim'); wire([[O.l - 2, O.cy], [M.r + 3, O.cy]], 'gn', { both: true }); }
+  { const I = box('input'), M = box('sim'); wire([[I.cx, I.t - 2], [I.cx, M.b + 3]], 'gn', { label: 'Controls', at: 0.5 }); }
+  { const H = box('haptics'), M = box('sim'); const x = Math.max(H.l + 40, M.r - 60); wire([[x, M.b + 2], [x, H.t - 3]], 'gn', { label: 'frame', at: 0.5 }); }
+  { const P = box('pad'), I = box('input'), H = box('haptics');
+    wire([[I.cx, P.t - 2], [I.cx, I.b + 3]], 'hw', { label: 'R2 · stick · buttons', at: 0.5 });
+    wire([[H.cx, H.b + 2], [H.cx, P.t - 3]], 'hw', { label: 'resistance · rumble · light', at: 0.5 }); }
+  // backend <-> frontend: frames out along the top, player messages back along the gap
+  { const S = box('server'), L = box('link'), U = box('menu'); const gx = (S.r + L.l) / 2;
+    const y = Math.max(S.t, L.t) + 34;
+    wire([[S.r + 2, y], [L.l - 3, y]], 'gn');
+    labels.push(`<div class="lbl" style="left:${gx}px;top:${y}px;color:${COL.gn}">init + frames<br>60 Hz JSON</div>`);
+    const yb = S.b - 26;
+    wire([[U.l - 2, U.cy], [gx, U.cy], [gx, yb], [S.r + 3, yb]], 'gn');
+    labels.push(`<div class="lbl" style="left:${gx}px;top:${(U.cy + yb) / 2}px;color:${COL.gn}">keys · start<br>menu · settings</div>`); }
+  down('link', 'proto', 'gn');
+  { const P = box('proto'), A = box('scene'), B = box('hud'); wire([[A.cx, P.b + 2], [A.cx, A.t - 3]], 'gn'); wire([[B.cx, P.b + 2], [B.cx, B.t - 3]], 'gn'); }
+  grid.insertAdjacentHTML('beforeend', labels.join(''));
+</script>
+</body>
+</html>

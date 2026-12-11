@@ -1,154 +1,94 @@
-# Rocket Odyssey
+<p align="center">
+  <img src="docs/assets/banner.png" alt="ROCKET ODYSSEY · Physika AOT physics engine" width="100%">
+</p>
 
-A 2.5D space-flight game where **100% of the physics is Physika** (`.phyk`, compiled ahead of time to PyTorch)
-and the visuals are Three.js. Lift off from Earth, cross a field of gravity wells, black holes, meteoroids and
-orbiting refuel stations, then land on the Halcyon beacon pad.
+<p align="center">
+  <img alt="Physika" src="https://img.shields.io/badge/physics-Physika-ffb020?style=flat-square&labelColor=0b1620">
+  <img alt="PyTorch" src="https://img.shields.io/badge/compiled%20to-PyTorch-ee4c2c?style=flat-square&labelColor=0b1620">
+  <img alt="Three.js" src="https://img.shields.io/badge/rendered%20with-Three.js-3de0ff?style=flat-square&labelColor=0b1620">
+  <img alt="DualSense" src="https://img.shields.io/badge/DualSense-haptics-c88cff?style=flat-square&labelColor=0b1620">
+</p>
 
-```
-physics/*.phyk ──(scripts/compile_physika.py: type-check + --print-code)──► backend/compiled_physics/*.py
-                                                                                   │ imported, never re-compiled at runtime
- DualSense (pydualsense) / keyboard ─► backend (FastAPI, 60 Hz Physika sim) ──ws://localhost:8765/ws──► frontend (Vite + Three.js)
-                   ▲  R2 resistance · rumble · lightbar ◄──┘            frames: state only; the browser never simulates
-```
+<p align="center"><b>Lift off Earth. Bend your path through the gravity wells. Land on Halcyon.</b></p>
 
-| Process | Stack | Port |
-| --- | --- | --- |
-| `backend/` | Python 3.10+ (tested 3.12), PyTorch, FastAPI/uvicorn WebSockets, pydualsense | `ws://localhost:8765/ws` |
-| `frontend/` | TypeScript, Vite, Three.js (+ `UnrealBloomPass`), custom GLSL | `http://localhost:5173` |
+<table>
+  <tr>
+    <td width="33%"><img src="docs/assets/shot_menu.jpg" alt="Home menu"></td>
+    <td width="33%"><img src="docs/assets/shot_liftoff.jpg" alt="Earth liftoff"></td>
+    <td width="33%"><img src="docs/assets/shot_oracle.jpg" alt="Nav-Oracle arc"></td>
+  </tr>
+  <tr>
+    <td width="33%"><img src="docs/assets/shot_blackhole.jpg" alt="Black hole"></td>
+    <td width="33%"><img src="docs/assets/shot_math.jpg" alt="Physika Live Math HUD"></td>
+    <td width="33%"><img src="docs/assets/shot_landing.jpg" alt="Precision landing"></td>
+  </tr>
+</table>
 
-## Setup
+## What it is
 
-Requirements: Python 3.10+ (3.12 recommended), Node 20+, Git. The Physika compiler is installed from the official
-repository, pinned to the revision this game was built and checked against.
+Rocket Odyssey is a 2.5D space-flight game in three phases: liftoff from Earth, navigation through gravity wells, black holes and meteoroids, and a precision landing on Halcyon.
+
+Every equation of motion is written in [Physika](https://github.com/deepforestsci/physika). It is compiled ahead of time to PyTorch, runs at 60 Hz in a Python backend, and is streamed to a Three.js frontend that only draws. Hold `L1` and the Nav-Oracle uses Physika's `grad` to differentiate an 18-second flight simulation and plot a fuel-efficient arc.
+
+## Quick start
+
+Requires Python 3.10+ (3.12 recommended), Node 20+ and Git.
 
 ```sh
-# from this directory (rocket_odyssey/)
+git clone https://github.com/vsaravind01/rocket_odyssey.git && cd rocket_odyssey
 git clone https://github.com/deepforestsci/physika.git .physika
 git -C .physika checkout 75f210d849d2adecea4c96fb24bbe4284542fc8b
 
-python3.12 -m venv .venv
-source .venv/bin/activate                     # Windows: .venv\Scripts\activate
-python -m pip install -r requirements.txt -e ./.physika
-physika --help                                 # the CLI used by the AOT build
-
-# frontend
-cd frontend && npm install && cd ..
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -e ./.physika
+(cd frontend && npm install)
+python scripts/compile_physika.py        # type-check and compile the physics
 ```
 
-DualSense on macOS needs the HIDAPI native library (`brew install hidapi`). `scripts/run_backend.sh` puts it on the
-loader path for you. On Linux install `libhidapi-dev` and the pydualsense udev rule; on Windows the pydualsense wheel
-ships `hidapi.dll`. If no controller can be opened the game silently uses the keyboard.
-
-## Compile the physics (AOT)
+Run it in two terminals, then open <http://localhost:5173>:
 
 ```sh
-python scripts/compile_physika.py             # type-checks every physics/*.phyk, writes backend/compiled_physics/*.py
-python scripts/compile_physika.py --check     # exit 1 if the compiled modules are stale
+./scripts/run_backend.sh                 # backend, ws://localhost:8765/ws
+cd frontend && npm run dev               # frontend
 ```
 
-For each file the script runs `physika physics/<name>.phyk` (the build fails on any type error), then
-`physika physics/<name>.phyk --print-code`, and writes an importable module plus `manifest.json` (function
-signatures + source hash). The `physika` CLI is **never** called while the game runs.
-
-## Run the game
-
-Two terminals:
-
-```sh
-# 1) backend  (60 Hz Physika simulation, ws://localhost:8765/ws)
-./scripts/run_backend.sh                      # = python -m backend.server  (add --no-controller for keyboard only)
-
-# 2) frontend (http://localhost:5173)
-cd frontend && npm run dev
-```
-
-Open <http://localhost:5173>. The home menu offers **PLAY** and **SETTINGS** (it enables PLAY once the backend is up; `?menu=0` skips it).
-`Tab` toggles the Physika Live Math HUD, `M` switches the nav map between SECTOR and LOCAL, `Esc` returns to the menu
-(a mission in progress is frozen and can be resumed). Restart the backend after pulling new physics so it loads the rebuilt modules.
+**Settings** has a **demo mode**, where holding `R1` / `F` refuels instantly, and a **full screen** switch for presenting. A DualSense is optional (on macOS, `brew install hidapi` first), and the keyboard always works.
 
 ## Controls
 
-| Action | DualSense | Keyboard (fallback, always available) |
+| | DualSense | Keyboard |
 | --- | --- | --- |
-| Main engine, analog `0–1` | `R2` | `W` / `↑` / `Space` (ramped like a trigger) |
-| Steer (rotational inertia; tilt on launch/landing) | Left stick X | `A` `D` / `←` `→` |
-| Nav-Oracle escape/slingshot arc (hold) | `L1` | `Shift` |
-| Demo-mode instant refuel (hold) | `R1` | `F` |
-| Nav map zoom (sector / local) | – | `M` |
-| Physika Live Math HUD | – | `Tab` |
-| Menu / pause (and back out of it) | `Options` | `Esc` |
-| Menu navigate / confirm / back | D-pad or L stick · `✕` · `○` | `↑↓` · `Enter` · `Esc` |
-| Restart | via menu → Restart mission | `R` |
+| Throttle | `R2` | `W` / `↑` / `Space` |
+| Steer | Left stick | `A` `D` / `←` `→` |
+| Nav-Oracle (hold) | `L1` | `Shift` |
+| Demo refuel (hold) | `R1` | `F` |
+| Menu | `Options` | `Esc` |
+| Map zoom · Math HUD · Restart | | `M` · `Tab` · `R` |
 
-Haptics (DualSense):
-- **R2 resistance** scales with the net gravitational pull on the rocket.
-- **Rumble is proportional to the throttle actually applied** (zero thrust = silent; the heavy motor carries the engine's
-  low thrum, the light motor its buzz). Black holes add an independent tidal wobble; docking and impacts add one-shot pulses.
-- **Lightbar = gravity gauge**: red under strong pull (Earth's surface, near a planet or black hole), fading through yellow
-  as the pull drops, green in open space with no pull. Below **20% fuel** it blinks red, from 1 Hz at 20% up to 8 Hz on an
-  empty tank (rate proportional to the fuel left); docking flashes cyan, a crash flashes red.
+On a DualSense, R2 stiffens with gravity, rumble follows the thrust, and the lightbar is a gravity gauge that blinks red when fuel runs low.
 
-**Settings → Full screen** fills the display for presenting (needs a click or key press, so use the keyboard or mouse for it; `Esc`/`F11` leaves it).
+## How it works
 
-**Settings → Demo mode**: hold `R1` (keyboard `F`) to refuel instantly at any time (half a tank per second). It is a game
-rule, not physics, and is off by default; the HUD shows a `DEMO` badge while it is on. The choice is remembered in the browser.
+<p align="center">
+  <img src="docs/assets/architecture.png" alt="Architecture: Physika build, Python backend, Three.js frontend" width="100%">
+</p>
 
-## Handling
-
-Still Newtonian: velocity only changes by burning fuel (or by gravity and drag). The tuning leans slightly towards the
-pilot: main engine **18 u/s²** (hover at ≈33% throttle on Earth), tank **150** fuel units, a **16-unit** rocket, and snappier
-rotation. Turning torque is `10 · (1 + 0.9 · throttle)` with angular damping `3.0`, so a gimballed engine turns the nose
-faster the harder it burns  (changing direction under thrust is easier), and a half turn takes about two seconds.
-All of these live in `physics/world_step.phyk` (`thrust_max`, `torque_gain`, `gimbal_gain`, `ang_damp`, `hull_half`).
-
-## The game
-
-1. **Earth liftoff** – ground-observer camera at the pad. Hover thrust is ≈33%: below that the rocket rumbles on the
-   pad, above it lifts off; the sky fades blue → violet → deep space.
-2. **Deep space** – planets with dotted gravity rings (amber/red when you are inside), black holes with spiralling
-   dust, meteoroids, and two orbiting stations (Alpha around Ember, Beta around Verdant). Dock below the safe relative
-   speed (15 u/s) for a **one-time +37.5% partial refuel** per station. Hold `L1` and Physika's differentiable
-   Nav-Oracle draws the minimum-fuel escape/slingshot arc.
-3. **Halcyon landing** – the camera rotates into a surface-relative view with beacon lights. Touch down within
-   `|tilt| < 12°`, `|vy| < 8`, `|vx| < 6` to land; anything else crashes. Empty tank = unpowered fall.
-
-## Physika modules (`physics/`)
-
-| File | What it computes (all in `.phyk`) |
+| Physika module | Simulates |
 | --- | --- |
-| `world_step.phyk` | `world_step(...)`: fuel-gated thrust (`if fuel > 0.0`), fuel burn ∝ throttle, softened inverse-square gravity `a = G·M·(p−r)/(d²+ε²)^{3/2}` inside each planet/black-hole ring (smooth taper on the outer 20%), atmospheric drag near Earth/Halcyon, Symplectic Euler for rocket and meteoroids, circular station orbits (ω from the same gravity law), surface contact, tractor tether, ring penetration, diagnostics. Inputs: `pos, vel : ℝ[2]`, `angle, ang_vel, fuel : ℝ`, controls, `p_pos : ℝ[P,2]`, `p_mass, p_rad, p_grav_rad : ℝ[P]`, `b_pos : ℝ[B,2]`, `b_mass, b_grav_rad, b_kill_rad : ℝ[B]`, `m_pos, m_vel : ℝ[K,2]`, `s_theta : ℝ[S]` (+ station centres/masses/radii, atmosphere, tether). |
-| `blackhole_dust.phyk` | `dust_step`: vectorised pull + tangential swirl + viscosity on `dust_pos, dust_vel : ℝ[D,2]` (D = 200 per hole); grains that cross the event horizon respawn on the outer rim. |
-| `nav_oracle.phyk` | `oracle_step`: 36-step differentiable rollout with learnable controls `u : ℝ[36,2]`; `grad(plan_loss(u, …), u)` of goal-distance + clearance + fuel loss; `oracle_path` returns the polyline that is rendered. Imports `gravity_accel` from `world_step.phyk`, so the oracle plans with the exact game gravity. |
+| [`world_step.phyk`](physics/world_step.phyk) | Gravity, drag, thrust and fuel, rotation, surface contact, station orbits and meteoroids. |
+| [`blackhole_dust.phyk`](physics/blackhole_dust.phyk) | Dust spiralling into each black hole. |
+| [`nav_oracle.phyk`](physics/nav_oracle.phyk) | A differentiable 36-step rollout, optimised with `grad`. |
 
-What is *not* physics and lives in Python on purpose: game rules (docking/refuel amounts, hull damage, landing
-tolerances, outcomes), level data and initial conditions, meteoroid/dust respawn randomness (passed into Physika as
-inputs), the oracle's goal selection and thread scheduling.
+Gravity is softened inverse-square, integrated with symplectic Euler at 1/60 s:
 
-The wire format is documented in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+$$\mathbf a = \sum_j \frac{G M_j\,(\mathbf p_j - \mathbf r)}{\left(\lVert\mathbf p_j-\mathbf r\rVert^2 + \varepsilon^2\right)^{3/2}}$$
 
-## Tests and checks
+Game rules (docking, damage, landing limits) live in Python, and the wire format is in [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+
+## Development
 
 ```sh
-python scripts/compile_physika.py             # Physika type-check + AOT build
-python -m pytest backend/tests -q             # headless simulation suite (uses the compiled Physika modules)
-cd frontend && npm run typecheck && npm test && npm run build
-```
-
-`backend/tests/test_simulation.py` drives the headless `GameSim` through: Earth liftoff thresholds, gravity wells and
-escape, black-hole infall and dust, station orbits/docking/refuel, landing tolerances, the Nav-Oracle (convergence and
-tick latency with the solver thread running), protocol fields, haptics, and a scripted autopilot that flies the whole
-mission within the fuel budget.
-
-Dev helper: `python scripts/record_frames.py all` records real backend frames to `frontend/public/replay/*.json`;
-open `http://localhost:5173/?replay=/replay/launch.json` to play a clip without the backend.
-
-## Layout
-
-```
-physics/            world_step.phyk  blackhole_dust.phyk  nav_oracle.phyk
-scripts/            compile_physika.py (AOT)  run_backend.sh  record_frames.py
-backend/            server.py  sim.py  physics.py  oracle.py  inputs.py  haptics.py  world.py
-                    compiled_physics/ (generated)  tests/
-frontend/           Vite + TypeScript + Three.js client
-docs/PROTOCOL.md    backend ⇄ frontend messages
+python -m pytest backend/tests -q                        # headless simulation tests
+cd frontend && npm run typecheck && npm test             # frontend checks
+cd frontend && node scripts/readme_assets.mjs            # re-render the README art
 ```
